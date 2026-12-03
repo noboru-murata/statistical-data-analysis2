@@ -199,10 +199,11 @@ tidy.qda <- function(x, type = c("statistic","estimate")){
     bind_cols(x[["prior"]] |> enframe(value = "prior"),
               x[["means"]] |> as_tibble() |> rename_with(\(x)paste0(x,"_ave")))
   }
-  qda_est <- \(x){ # 分散1共分散0に変換する行列(共分散の-1/2乗)およびlog_det共分散
-    bind_cols(x[["scaling"]] |> as.data.frame() |> rownames_to_column() |>
-              as_tibble() |> rename_with(\(x)paste0("scale_",x)),
-              x[["ldet"]] |> as_tibble_col(column_name = "log_det"))
+  qda_est <- \(x){ # log_det共分散
+    tibble(
+      class = x[["lev"]],
+      log_det = x[["ldet"]]
+    )
   }
   switch(type,
          statistic = qda_stat(x),

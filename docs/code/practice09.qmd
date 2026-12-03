@@ -91,11 +91,11 @@ if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
 
 ## `Wine Quality Data Set`
 
-UC Irvaine の `Machine Learning Repository` で公開されているデータ． 物理化学的な試験結果からワインの質を予測する練習問題データとして良く知られる．
+UC Irvine の `Machine Learning Repository` で公開されているデータ． 物理化学的な試験結果からワインの質を予測する練習問題データとして良く知られる．
 
 詳細は <https://archive.ics.uci.edu/dataset/186/wine+quality> を参照
 
-データの読み込み方の例． 元のデータは10段階の評定(`quality`)だが，これからA-Dの4段階の評価(`grade`)を構成している．
+データの読み込み方の例． 元のデータは11段階の評定(`quality`)だが，これからA-Dの4段階の評価(`grade`)を構成している．
 
 ```{r}
 #| eval: false
@@ -165,9 +165,10 @@ tidy.qda <- function(x, type = c("statistic","estimate")){
               x[["means"]] |> as_tibble() |> rename_with(\(x)paste0(x,"_ave")))
   }
   qda_est <- \(x){
-    bind_cols(x[["scaling"]] |> as.data.frame() |> rownames_to_column() |>
-              as_tibble() |> rename_with(\(x)paste0("scale_",x)),
-              x[["ldet"]] |> as_tibble_col(column_name = "log_det/2"))
+    tibble(
+      class = x[["lev"]],
+      log_det = x[["ldet"]]
+    )
   }
   switch(type,
          statistic = qda_stat(x),
@@ -355,9 +356,9 @@ roc_auc(data, truth, ..., estimator = NULL,
         mutate(month = as_factor(month)) # 月を因子化
     ```
 
-[^1]: : 関数 `lda()` の返値の `class` は vector 型なので，関数 `mutate()` を用いてデータフレームの列として加えることができる．
+[^1]: 関数 `predict()` の返値の `class` は vector 型なので，関数 `mutate()` を用いてデータフレームの列として加えることができる．
 
-[^2]: : 関数 `lda()` の返値の `posterior` は matrix 型なので，関数 `bind_cols()` を用いてデータフレームとして結合することができる．
+[^2]: 関数 `predict()` の返値の `posterior` は matrix 型なので，関数 `bind_cols()` を用いてデータフレームとして結合することができる．
 
 ## 解答欄
 
@@ -439,7 +440,7 @@ tw_subset12  <- tw_data |>
 ```
 
 ::: column-margin
-`Jan`, `Feb` などの文字を扱いたい場合は関数 `as_factor()` を用いるかわりに `month(month, label = TRUE)` とすればよい． その場合，列名の指定なども '`Jan`:~Dec~' などと変わるので注意する．
+`Jan`, `Feb` などの文字を扱いたい場合は関数 `as_factor()` を用いるかわりに `month(month, label = TRUE)` とすればよい． その場合，列名の指定なども `Jan:Dec` などと変わるので注意する．
 :::
 
 判別関数を作成する．
@@ -555,7 +556,7 @@ wq_split <- initial_split(wq_data, prop = 0.8,
 
 オプション `strata` (層別) を指定すると分割したデータの `grade` の比率が保たれる．
 
-線形および2次判別関数を作成する．ただし，~grade~ のもとになっている `quality` は除く．
+線形および2次判別関数を作成する．ただし， `grade` のもとになっている `quality` は除く．
 
 ```{r}
 #| code-fold: true
@@ -629,7 +630,7 @@ toy_qda[["class"]] # LOO CV による予測結果
     - LOO交叉検証法を用いて予測誤差を評価する．
 
     ``` r
-    bio_qda_loo <- qda(class ~ ., data = bio_data, CV = TRUE)
+    bio_qda_loo <- qda(class ~ . -ID, data = bio_data, CV = TRUE)
     ```
 
 ## 解答欄
@@ -738,13 +739,6 @@ collect_metrics(fit_resamplesの出力)
 ## 解答欄
 
 ```{r}
-#' ここにコードを書く
-```
-
-## 解答例
-
-```{r}
-#| code-fold: true
 
 ```
 

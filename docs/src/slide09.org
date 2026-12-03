@@ -4,7 +4,7 @@
 #+EMAIL: noboru.murata@gmail.com
 #+DATE: 
 #+STARTUP: hidestars content indent
-# Time-stamp: <2026-11-13 16:26:39 mura>
+# Time-stamp: <2026-12-03 16:03:15 mura>
 :QUARTO:
 #+SETUPFILE: _quarto/org/lecture.org
 # C-c C-x C-v でinlineを切り替え
@@ -132,7 +132,7 @@
   - \(\boldsymbol{\alpha}\) は \(W^{-1}B\) の第1から第 \(K-1\) 固有ベクトル
   - 判別方法: 特徴量の距離を用いる
   - \(d_{k}=\sum_{l=1}^{K-1}(\alpha_l^{\mathsf{T}}\boldsymbol{x}-\alpha_l^{\mathsf{T}}\mu_k)^2\) 
-		が最小のとなるクラス \(k\) に判別
+		が最小となるクラス \(k\) に判別
 
 
 * 2値判別分析の評価
@@ -214,11 +214,11 @@
   \end{align}
   - 再現率(真陽性率)と適合率の(重み付き)調和平均
     \begin{equation}
-      \text{調和平均}
-      <
-      \text{相乗平均}
-      <
-      \text{相加平均}
+      (\text{調和平均})
+      \le
+      (\text{相乗平均})
+      \le
+      (\text{相加平均})
     \end{equation}
 
 ** Cohen の kappa 値

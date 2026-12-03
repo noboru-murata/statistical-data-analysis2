@@ -1,5 +1,7 @@
 ### 第11講 資料
 
+### 第11講 資料
+
 #| fig-cap: "凝集的手続きの例"
 library(cluster)
 js_data <- 
