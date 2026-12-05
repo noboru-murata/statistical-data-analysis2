@@ -6,7 +6,7 @@ draft = false
 weight = 1016
 +++
 
-<span class="timestamp-wrapper"><span class="timestamp">&lt;2026-12-03 Thu&gt;</span></span> 更新
+<span class="timestamp-wrapper"><span class="timestamp">&lt;2026-12-05 Sat&gt;</span></span> 更新
 
 講義の進捗に合わせて追加します
 
@@ -18,7 +18,7 @@ weight = 1016
 -   [第6講 (2026年11月6日)](https://u-tokyo-ac-jp.zoom.us/rec/share/eLPMAC0LujAgh_3LgymBbEikkGmRiv_p1jBRX7g7IgTS327vx_KFtmfWMYHmDyc.GfmQ5-A8CqZ8Vb4k?startTime=1793952072000)
 -   [第7講 (2026年11月13日)](https://u-tokyo-ac-jp.zoom.us/rec/share/IoXm7FHocD_2TfesPoXDKgcNOAIJr4UiPfE8UYnF58szOeNB2Gc7NI7FhiLy7ePo.n-qvrWu2b19BDmQ2?startTime=1794556853000)
 -   [第8講 (2026年11月27日)](https://u-tokyo-ac-jp.zoom.us/rec/share/uYt9ODHdmCtxDHVHXpZlpPiLLaNXo2IIupFggSw4Me_vwp6vzeNlZAtZVqNPmKg.S2sFFzRhdiL3OLLf?startTime=1795766441000)
--   第9講 (2026年12月4日)
+-   [第9講 (2026年12月4日)](https://u-tokyo-ac-jp.zoom.us/rec/share/uQ5b09t1ljlohoBbZTjzoB0p_0Txa2bl--Ro_g8z6_vVEG8zjNzvc7ElTIquWdiX.UAtdWyB5GcppVuOG?startTime=1796371224000)
 -   第10講 (2026年12月11日)
 -   第11講 (2026年12月18日)
 -   第12講 (2026年12月25日)
