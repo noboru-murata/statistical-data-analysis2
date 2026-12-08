@@ -9,6 +9,7 @@ oxq-email: "noboru.murata@gmail.com"
 # 配色は大元の org で  #+QUARTO_PALETTE: jade  (indigo (既定) / jade / lavender / mint / amethyst / garnet / dracula)．pdf と html は callout の色だけ配色に合わせる (callout-palette)．
 #   dracula ではコードも dracula 配色にする (ox-quarto-ext-palette-rules)．
 # talk.yaml との違い: 節扉は見出しをそのまま出す (section-toc なし)，PDF と html も出せる，pointer (q) は肉球．
+# 教室で映す版 (chalkboard とペン，解答あり) は --metadata-file _quarto/yaml/live.yaml で組む (_quarto/mk/live.mk)．この yaml のままなら配付版 (1 本の html)．
 callout-palette: indigo             # pdf と html の callout の色 (lib/callout-colors.lua．#+QUARTO_PALETTE に合わせて書き換わる)
 # 定理の類 (#+begin_theorem :id "thm-…" など) と証明の見出しの語 (ほかの見出しの語は Quarto の既定のまま)
 language:
@@ -57,6 +58,7 @@ format:
     embed-resources: true
     include-in-header:
       - _quarto/lib/mathjax-fix.html
+      - _quarto/lib/math-fit.html       # 箱の幅を超える別行の数式を，その式だけ縮めて収める
       - _quarto/lib/pixel-snap.html     # スライドの位置を整数ピクセルに (Safari のぼやけ対策)
       - _quarto/lib/slide-number-arrows.html  # 頁番号を矢印の箱の中へ (Safari でも矢印の真ん中に)
     center: true
@@ -100,6 +102,7 @@ execute:
   fig-width: 5
 filters:                          # 節扉は見出しをそのまま出す (section-toc は使わない)
   - _quarto/lib/no-hrule.lua
+  - _quarto/lib/fig-text.lua      # #+begin_fig-text: 左に図・右に説明の頁 (スライドだけ)
   - _quarto/lib/iframe.lua
   - _quarto/lib/cite-aside.lua    # 各スライドで引用した文献の書誌を脚注欄に出す (revealjs のみ)
   - _quarto/lib/ack.lua           # 謝辞の頁の人の一覧 (::: people) を写真・名前・所属の組に
@@ -148,9 +151,9 @@ library(broom.helpers) # gtsummary のいくつかの関数で利用(インス�
 library(MASS)          # パッケージ MASS に含まれる判別分析のための関数を利用
 library(cluster)       # クラスタ分析のためのパッケージ
 library(ggdendro)      # ggplot でデンドログラムを描くためのパッケージ
+library(fable)         # 時系列関連
 library(tsibble)       # 時系列を扱うためのパッケージ
 library(feasts)        # ggplotで時系列を扱うための拡張パッケージ
-library(fable)         # 時系列関連
 library(ggtime)        # 時系列関連
 #' 日本語表示の設定
 #' 出力形式に応じた作図デバイス
@@ -238,12 +241,12 @@ if (Sys.info()["sysname"] == "Darwin") {
 #| fig-cap: "凝集的手続きの例"
 library(cluster)
 js_data <- 
-  read_csv(file="data/japan_social2.csv")
+  read_csv(file="data/japan_social_jp.csv")
 myPlot <- function(k) {
   if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
   tmpa <- js_data |>
     slice(8:14) |>
-    select(where(is.double),都道府県名) |>
+    dplyr::select(where(is.double),都道府県名) |>
     column_to_rownames(var = "都道府県名")
   # tmpa <- js_data[8:14,]
   tmpb <- list(c(1,2,3,4,1,6,7),
@@ -275,7 +278,7 @@ par(mfrow=c(4,2), mar=rep(0.5,4))
 for(i in 0:6) myPlot(i)
 js_data |>
   slice(8:14) |>
-  select(where(is.double),都道府県名) |>
+  dplyr::select(where(is.double),都道府県名) |>
   column_to_rownames(var = "都道府県名") |>
   scale() |>
   agnes() |>
@@ -398,7 +401,7 @@ om_data <- bind_cols(
   read_csv(file="data/omusubi.csv"),
   read_csv(file="data/prefecture.csv"))
 om_subset <- om_data |>
-  select(ume:etc,jp) |>
+  dplyr::select(ume:etc,jp) |>
   slice(-c(8:14,24:30)) |>
   column_to_rownames(var = "jp") |>
   set_names(c("梅","鮭","昆布","鰹","明太子","鱈子","ツナ","その他")) 

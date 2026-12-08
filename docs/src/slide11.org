@@ -4,7 +4,7 @@
 #+EMAIL: noboru.murata@gmail.com
 #+DATE: 
 #+STARTUP: hidestars content indent
-# Time-stamp: <2026-11-27 13:02:07 mura>
+# Time-stamp: <2026-12-08 14:28:13 mura>
 :QUARTO:
 #+SETUPFILE: _quarto/org/lecture.org
 # C-c C-x C-v でinlineを切り替え
@@ -164,12 +164,12 @@
   #| fig-cap: "凝集的手続きの例"
   library(cluster)
   js_data <- 
-    read_csv(file="data/japan_social2.csv")
+    read_csv(file="data/japan_social_jp.csv")
   myPlot <- function(k) {
     if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
     tmpa <- js_data |>
       slice(8:14) |>
-      select(where(is.double),都道府県名) |>
+      dplyr::select(where(is.double),都道府県名) |>
       column_to_rownames(var = "都道府県名")
     # tmpa <- js_data[8:14,]
     tmpb <- list(c(1,2,3,4,1,6,7),
@@ -201,7 +201,7 @@
   for(i in 0:6) myPlot(i)
   js_data |>
     slice(8:14) |>
-    select(where(is.double),都道府県名) |>
+    dplyr::select(where(is.double),都道府県名) |>
     column_to_rownames(var = "都道府県名") |>
     scale() |>
     agnes() |>
@@ -415,7 +415,7 @@
     read_csv(file="data/omusubi.csv"),
     read_csv(file="data/prefecture.csv"))
   om_subset <- om_data |>
-    select(ume:etc,jp) |>
+    dplyr::select(ume:etc,jp) |>
     slice(-c(8:14,24:30)) |>
     column_to_rownames(var = "jp") |>
     set_names(c("梅","鮭","昆布","鰹","明太子","鱈子","ツナ","その他")) 
@@ -609,14 +609,14 @@
     library(cluster)
     library(RColorBrewer)
     js_data <-
-      read_csv("data/japan_social2.csv",
+      read_csv("data/japan_social_jp.csv",
                col_types = list(地方区分 = col_factor()))
 
     ## k-平均法の実行: 
     set.seed(1234)
     k <- 7 # 分割数を指定
     js_km <- js_data |>
-      select(-地方区分) |>
+      dplyr::select(-地方区分) |>
       column_to_rownames(var = "都道府県名") |>
       scale() |>
       kmeans(centers=k, nstart=20)
@@ -651,7 +651,7 @@
   ## k-medoids の実行
   js_pam <-
     js_data |>
-    select(-地方区分) |>
+    dplyr::select(-地方区分) |>
     column_to_rownames(var = "都道府県名") |>
     scale() |>
     pam(k=k)
@@ -717,7 +717,7 @@
     #' k-medoids の実行
     k <- 6
     om_pam <- om_data |>
-      select(ume:etc,jp) |>
+      dplyr::select(ume:etc,jp) |>
       column_to_rownames(var = "jp") |>
       sqrt() |> # Hellinger dist. daisy() |> 
       pam(k = k) # stand=TRUE は不要
@@ -916,7 +916,7 @@
   #| fig-width: 6
   js_agnes_euc <-
     js_data |>
-    select(-地方区分) |>
+    dplyr::select(-地方区分) |>
     column_to_rownames(var = "都道府県名") |>
     agnes(metric = "euclidean",
           stand = TRUE,
@@ -973,7 +973,7 @@
   #| fig-width: 6
   js_agnes_man <-
     js_data |>
-    select(-地方区分) |>
+    dplyr::select(-地方区分) |>
     column_to_rownames(var = "都道府県名") |>
     agnes(metric = "manhattan",
           stand = TRUE,
@@ -1012,7 +1012,7 @@
   #+begin_src R
     cat("凝集係数 (ユークリッド距離)\n")
     (js_data |>
-      select(-地方区分) |>
+      dplyr::select(-地方区分) |>
       slice(-c(1,13,45,46)) |>
       column_to_rownames(var = "都道府県名") |>
       agnes(metric = "euclidean",
@@ -1020,7 +1020,7 @@
             method = "average"))$ac |> round(digits = 3)
     cat("凝集係数 (マンハッタン距離)\n")
     (js_data |>
-      select(-地方区分) |>
+      dplyr::select(-地方区分) |>
       slice(-c(1,13,45,46)) |>
       column_to_rownames(var = "都道府県名") |>
       agnes(metric = "manhattan",
@@ -1039,7 +1039,7 @@
   #+begin_src R
     ## さまざまなクラスタ数で平均シルエット係数を確認
     om_data_hel <- om_data |>
-      select(ume:etc,jp) |>
+      dplyr::select(ume:etc,jp) |>
       column_to_rownames(var = "jp") |>
       sqrt() # Hellinger dist.用
     om_sil <- tibble(k = 4:10, sil = NULL)
@@ -1121,4 +1121,4 @@
 - 第2回 : モデルの推定と予測  
 
 
-* Footnotes
+* Footnotes                                                          :ignore:

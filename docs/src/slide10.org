@@ -3,7 +3,7 @@
 #+AUTHOR: 村田 昇
 #+EMAIL: noboru.murata@gmail.com
 #+DATE: 
-# Time-stamp: <2026-11-27 13:02:11 mura>
+# Time-stamp: <2026-12-08 14:26:51 mura>
 #+STARTUP: hidestars content indent
 :QUARTO:
 #+SETUPFILE: _quarto/org/lecture.org
@@ -147,7 +147,7 @@
   #| fig-width: 6
   js_data |> 
     column_to_rownames(var = "Pref") |> 
-    select(where(is.double)) |> 
+    dplyr::select(where(is.double)) |> 
     pam(1) |> # クラスタリングしない
     autoplot(data = js_data,
              colour = "Area",
@@ -167,7 +167,7 @@
   #' クラスタ分析
   js_data |> 
     column_to_rownames(var = "Pref") |> 
-    select(where(is.double)) |> 
+    dplyr::select(where(is.double)) |> 
     pam(6) |>
     autoplot(frame = TRUE,
              frame.type = "convex",
@@ -215,7 +215,7 @@
   #' 以下の例で用いる分析のための関数の詳細は今回・次回で解説
   #' データの読み込み
   js_data <-
-    read_csv("data/japan_social2.csv",
+    read_csv("data/japan_social_jp.csv",
              col_types = list(地方区分 = col_factor()))
 #+end_src
 #+begin_src R :eval no :exports none
@@ -286,7 +286,7 @@
   #| fig-width: 7
   js_data |> 
     column_to_rownames(var = "都道府県名") |> 
-    select(where(is.double)) |> 
+    dplyr::select(where(is.double)) |> 
     pam(1) |> # クラスタリングしない
     autoplot(data = js_data,
              asp = 1,
@@ -306,7 +306,7 @@
   #' クラスタ分析
   js_data |> 
     column_to_rownames(var = "都道府県名") |> 
-    select(where(is.double)) |> 
+    dplyr::select(where(is.double)) |> 
     pam(6) |>
     autoplot(asp = 1,
              frame = TRUE,
@@ -350,7 +350,7 @@
   js_kanto <-
     js_data |>
     slice(8:14) |>
-    select(-地方区分)
+    dplyr::select(-地方区分)
 #+end_src
 #+begin_src R :eval no :exports none
   js_kanto |> View() # 左上ペインに表として表示
@@ -788,7 +788,7 @@
   #' 階層的クラスタリングの実行:
   js_hclust <-
     js_data |>
-    select(-地方区分) |>
+    dplyr::select(-地方区分) |>
     column_to_rownames(var = "都道府県名") |>
     agnes(stand = TRUE)
   js_hclust |>
@@ -898,7 +898,7 @@
   #| fig-width: 6
   #' 県別の人気比率:
   om_data |>
-    select(ume:etc,jp) |>
+    dplyr::select(ume:etc,jp) |>
     set_names(c("梅","鮭","昆布","鰹","明太子","鱈子","ツナ","その他","県名")) |>
     pivot_longer(-県名) |>
     mutate(県名 = fct_rev(as_factor(県名)),
@@ -922,7 +922,7 @@
   #| fig-width: 6
   #' データの散布図:
   om_data |>
-    select(ume:etc,jp,area_jp) |>
+    dplyr::select(ume:etc,jp,area_jp) |>
     set_names(c("梅","鮭","昆布","鰹","明太子","鱈子","ツナ","その他","県名","地方")) |>
     GGally::ggpairs(columns = 1:8,
                     upper = list(continuous = wrap("cor", size = 4.0)),
@@ -941,7 +941,7 @@
   #| fig-width: 6
   #' 距離計算
   om_data |>
-    select(ume:etc,jp) |>
+    dplyr::select(ume:etc,jp) |>
     set_names(c("梅","鮭","昆布","鰹","明太子","鱈子","ツナ","その他","県名")) |>
     column_to_rownames(var = "県名") |>
     sqrt() |>
@@ -960,4 +960,4 @@
   - *第2回 : 非階層的方法と分析の評価*
 
 
-* Footnotes
+* Footnotes                                                          :ignore:

@@ -210,8 +210,8 @@ cutree(tree, k = NULL, h = NULL)
 ggdendrogram(data,
              segments = TRUE, labels = TRUE, leaf_labels = TRUE,
              rotate = FALSE, theme_dendro = TRUE, ...)
-#' data: stats::hclust(), stats::dendrogram() などの返値
-#' 詳細は '?ggdend::ggdendrogram' を参照
+#' data: stats::hclust(), stats::as.dendrogram() などの返値
+#' 詳細は '?ggdendro::ggdendrogram' を参照
 ```
 
 ::: column-margin
@@ -229,10 +229,10 @@ plot(x, labels = NULL, hang = 0.1, check = TRUE,
 関数 `cutree()` とほぼ同様な仕様で， クラスタの分割表示を行うこともできる．
 
 ``` r
-hclust.hclust(tree, k = NULL, which = NULL, x = NULL, h = NULL,
+rect.hclust(tree, k = NULL, which = NULL, x = NULL, h = NULL,
             border = 2, cluster = NULL)
 #' tree: stats::hclust() の返値
-#' 詳細は 'stats::hclust.hclust' を参照
+#' 詳細は 'stats::rect.hclust' を参照
 ```
 :::
 
@@ -257,14 +257,14 @@ autoplot(object, data = NULL, frame = FALSE,
 clusplot(x, clus, diss = FALSE, stand = FALSE,
          lines = 2, shade = FALSE, color = FALSE,
          labels= 0, plotchar = TRUE,
-         col.p = "dark green", col.txt = col.p, col.clus = 5，...)
+         col.p = "dark green", col.txt = col.p, col.clus = 5, ...)
 #' x: データフレーム
 #' clus: クラスタ分割
 #' stand: 標準化の有無
 #' lines: クラスタ間の繋がりの表示 (0:無，1:外，2:中心)
 #' shade: 網掛けの有無
 #' labels: ラベルの表示 (0:無，2:データとクラスタ, 3:データ, 4:クラスタ, など)
-#' col.p/txt/clue: データ点・文字・クラスタの色指定
+#' col.p/txt/clus: データ点・文字・クラスタの色指定
 #' 詳細は '?cluster::clusplot.default' を参照
 ```
 
@@ -372,7 +372,7 @@ as.matrix(js_daisy_man)[8:14, 8:14]
 
 大阪と四国の間の距離を表示する．[^1]
 
-[^1]: : 1行または1列の部分行列を切り出す場合には，ベクトルとして扱われるので注意が必要．
+[^1]: 1行または1列の部分行列を切り出す場合には，ベクトルとして扱われるので注意が必要．
 
 ```{r}
 #| code-fold: true
@@ -622,7 +622,7 @@ om_agnes <-
 ```
 
 ::: column-margin
-1/2乗してEuclid距離を計算すればHellinger距離に比例した量が得られる. 定数倍まで厳密に計算するのであれば `1/sqrt(2)*daisy(sqrt(om_df/100))` とすればよい．
+1/2乗してEuclid距離を計算すればHellinger距離に比例した量が得られる. 定数倍まで厳密に計算するのであれば，無名関数を利用して `sqrt()` の代わりに `{\(x) 1/sqrt(2)*daisy(sqrt(x/100))}()` として直接距離を計算して `agnes()` に渡せばよい．
 :::
 
 デンドログラムを表示する．

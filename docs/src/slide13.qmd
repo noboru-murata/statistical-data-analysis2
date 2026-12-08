@@ -1,0 +1,921 @@
+---
+title: 時系列解析
+subtitle: モデルの推定と予測
+author: 村田 昇
+oxq-email: "noboru.murata@gmail.com"
+# lecture — 講義用 revealjs＋pdf (lualatex)＋html (既定の配色: palette-indigo)
+# 使い方: org の先頭で  #+SETUPFILE: _quarto/org/lecture.org
+#   (プロジェクトに _quarto と _extensions をシンボリックリンクで置く．ox-quarto/README.org)
+# 配色は大元の org で  #+QUARTO_PALETTE: jade  (indigo (既定) / jade / lavender / mint / amethyst / garnet / dracula)．pdf と html は callout の色だけ配色に合わせる (callout-palette)．
+#   dracula ではコードも dracula 配色にする (ox-quarto-ext-palette-rules)．
+# talk.yaml との違い: 節扉は見出しをそのまま出す (section-toc なし)，PDF と html も出せる，pointer (q) は肉球．
+# 教室で映す版 (chalkboard とペン，解答あり) は --metadata-file _quarto/yaml/live.yaml で組む (_quarto/mk/live.mk)．この yaml のままなら配付版 (1 本の html)．
+callout-palette: indigo             # pdf と html の callout の色 (lib/callout-colors.lua．#+QUARTO_PALETTE に合わせて書き換わる)
+# 定理の類 (#+begin_theorem :id "thm-…" など) と証明の見出しの語 (ほかの見出しの語は Quarto の既定のまま)
+language:
+  crossref-thm-title: 定理
+  crossref-thm-prefix: 定理
+  crossref-lem-title: 補題
+  crossref-lem-prefix: 補題
+  crossref-cor-title: 系
+  crossref-cor-prefix: 系
+  crossref-prp-title: 命題
+  crossref-prp-prefix: 命題
+  crossref-def-title: 定義
+  crossref-def-prefix: 定義
+  crossref-exm-title: 例
+  crossref-exm-prefix: 例
+  crossref-cnj-title: 予想
+  crossref-cnj-prefix: 予想
+  crossref-exr-title: 演習
+  crossref-exr-prefix: 演習
+  crossref-sol-title: 解
+  crossref-sol-prefix: 解
+  crossref-rem-title: 注意
+  crossref-rem-prefix: 注意
+  crossref-alg-title: アルゴリズム
+  crossref-alg-prefix: アルゴリズム
+  environment-proof-title: 証明      # #+begin_proof (番号なし)
+  environment-remark-title: 注意     # #+begin_remark
+  environment-solution-title: 解     # #+begin_solution
+license: "CC BY-NC"
+csl: _quarto/csl/apa-short.csl      # 文献の書式 (本文は (著者, 年)．一覧は 4 名以上を 2 名 + et al. に．解説文は apa.csl)
+link-citations: true
+cite-aside-max: 2                   # 引用が 3 件以上のスライドでは書誌を脚注欄に出さない (lib/cite-aside.lua)
+format:
+  revealjs: 
+    theme:
+      - default
+      - _quarto/scss/oer-revealjs.scss       # structure
+      - _quarto/scss/palette-indigo.scss     # 配色 (#+QUARTO_PALETTE で差し替わる)
+      - _quarto/scss/deck-lecture.scss       # 修飾
+      - _quarto/scss/deck-paw.scss           # pointer (q) を肉球に．丸い点に戻すなら #+QUARTO_DECK: dot (#+QUARTO_DECK の deck はこの後に足される)
+      - _quarto/scss/parts.scss              # 部品: .muted .kpi .flow-arrow .formulation など
+      - _quarto/scss/iframe.scss
+      - _quarto/scss/text-size.scss
+    slide-level: 3
+    max-scale: 2.0 
+    embed-resources: true
+    include-in-header:
+      - _quarto/lib/mathjax-fix.html
+      - _quarto/lib/math-fit.html       # 箱の幅を超える別行の数式を，その式だけ縮めて収める
+      - _quarto/lib/pixel-snap.html     # スライドの位置を整数ピクセルに (Safari のぼやけ対策)
+      - _quarto/lib/slide-number-arrows.html  # 頁番号を矢印の箱の中へ (Safari でも矢印の真ん中に)
+    center: true
+    controls: true
+    controls-layout: bottom-right
+    controls-back-arrows: visible
+    controls-tutorial: true
+    navigation-mode: vertical
+    auto-stretch: false
+    slide-number: c/t                  # 右下に「頁/総頁」(talk と同じ)
+  pdf:
+    keep-tex: true
+    echo: false
+    pdf-engine: lualatex
+    papersize: a4                   # 用紙 (Quarto の既定は letter．report / handout も a4)．org から: #+QUARTO_PDF_OPTIONS: papersize:letter
+    include-in-header:
+      - _quarto/tex/ja-latex.tex          # 和文 (luatexja)・xpatch の回避・mathtools (式の番号)
+      - _quarto/tex/theorem-number.tex    # 定理の類の番号を通し番号に (定理 1．html などと同じ)
+      - _quarto/tex/fig-scale.tex
+      - _quarto/tex/table-center.tex
+      - _quarto/tex/callout-title-gothic.tex
+      - _quarto/tex/gt-table-tight.tex
+  html: 
+    self-contained: false
+    grid: 
+      margin-width: 350px
+    code-fold: true
+revealjs-plugins:
+  - pointer
+pointer:
+  color: "rgba(255, 0, 0, 0.4)"
+  pointerSize: 120
+  alwaysVisible: false
+knitr:
+  opts_chunk:
+    fig.align: center
+execute:
+  warning: false
+  message: false
+  fig-height: 5
+  fig-width: 5
+filters:                          # 節扉は見出しをそのまま出す (section-toc は使わない)
+  - _quarto/lib/no-hrule.lua
+  - _quarto/lib/fig-text.lua      # #+begin_fig-text: 左に図・右に説明の頁 (スライドだけ)
+  - _quarto/lib/iframe.lua
+  - _quarto/lib/cite-aside.lua    # 各スライドで引用した文献の書誌を脚注欄に出す (revealjs のみ)
+  - _quarto/lib/ack.lua           # 謝辞の頁の人の一覧 (::: people) を写真・名前・所属の組に
+  - _quarto/lib/text-size.lua   # .text-NN / .math-NN を PDF でも効かせる
+  - _quarto/lib/slide-notes.lua # 発表者ノートを pdf / html では枠で囲む (slide-notes)
+  - _quarto/lib/title-qr.lua    # 表紙の右下の QR コード (revealjs のみ．org の #+QUARTO_QR)
+  - _quarto/lib/pin.lua           # .pin-top / .pin-bottom: absolute の要素をキャンバスの端に固定 (title-qr の後に)
+  - _quarto/lib/text-center.lua   # #+begin_center (::: {.text-center}) を html / pdf / typst で中央寄せに
+  - _quarto/lib/callout-colors.lua # callout を palette の役割の色に (pdf / html．revealjs は scss)
+  - at: post-quarto                 # スライドで定理の類を callout の箱に (定理 important，定義 note，例 tip，注意 warning．証明は箱なし)
+    path: _quarto/lib/theorem-callout.lua
+slide-notes-default: box          # 発表者ノート (::: notes) を pdf / html でどう出すか: box / margin / hide / plain (lib/slide-notes.lua．org では #+QUARTO_OPTIONS: slide-notes:margin)
+
+---
+
+
+
+```{r}
+### 第13講 資料
+```
+
+```{r}
+#' このファイルには資料の中の例題や演習問題の解答例があります
+#' コメント行は "#'" で開始され，RStudio では緑(既定値)で表示されます
+#' コメント内の "@..." は
+#'   @exercise 例題 (スライドの説明と並行して実習)
+#'   @practice 演習 (時間を取って各自で実習)
+#'   @notes 注意 (講義の補足説明)
+#'   @appendix 補遺 (講義では扱い切れなかった付加的な事柄)
+#' のタグで，RStudio では青(既定値)でハイライトされます
+#'
+library(conflicted)
+conflicts_prefer(
+    dplyr::filter(),
+    dplyr::select(),
+    dplyr::lag(),
+    )
+library(tidyverse)
+library(ggfortify)     # 分析結果の視覚化にggplotを利用するためのパッケージ
+library(GGally)
+library(ggrepel)
+library(gt)            # 表を作成するためのパッケージ
+library(gtsummary)
+library(broom)
+library(broom.helpers) # gtsummary のいくつかの関数で利用(インストールされていれば不要)
+library(MASS)          # パッケージ MASS に含まれる判別分析のための関数を利用
+library(cluster)       # クラスタ分析のためのパッケージ
+library(ggdendro)      # ggplot でデンドログラムを描くためのパッケージ
+library(fable)         # 時系列関連
+library(tsibble)       # 時系列を扱うためのパッケージ
+library(feasts)        # ggplotで時系列を扱うための拡張パッケージ
+library(ggtime)        # 時系列関連
+#' 日本語表示の設定
+#' 出力形式に応じた作図デバイス
+if (knitr::is_latex_output()) knitr::opts_chunk$set(dev = "cairo_pdf")
+
+#' 日本語表示の設定
+if (Sys.info()["sysname"] == "Darwin") {
+    jp_font <- if (knitr::is_latex_output()) {
+                   "Hiragino Maru Gothic ProN"   # cairo は fontconfig 経由なのでファミリ名
+               } else {
+                   "HiraMaruProN-W4"             # quartz/AGG は PostScript 名
+               }
+    theme_update(text = element_text(family = jp_font))
+    update_geom_defaults("text", list(family = theme_get()$text$family))
+    update_geom_defaults("label", list(family = theme_get()$text$family))
+    update_geom_defaults("text_repel", list(family = theme_get()$text$family))
+    update_geom_defaults("label_repel", list(family = theme_get()$text$family))
+} else {
+    jp_font <- NULL
+}
+```
+
+```{r}
+library(urca)
+library(patchwork)
+```
+
+::: {.content-visible when-format="pdf"}
+```{=latex}
+\figfitboth
+\setlength{\figmaxheight}{0.42\textheight}
+\setlength{\figmaxwidth}{0.84\textwidth}
+```
+:::
+
+
+# 講義の内容
+
+-   第1回 : 時系列の基本モデル
+-   **第2回 : モデルの推定と予測**
+
+
+# 時系列解析の復習
+
+
+## 時系列解析とは
+
+-   時系列データ
+    -   時間軸に沿って観測されたデータ
+    -   観測の順序に意味がある
+    -   異なる時点間での観測データの従属関係が重要
+    -   **独立性にもとづく解析は行えない** 
+        -   そのままでは大数の法則や中心極限定理は使えない
+-   時系列解析の目的
+    -   時系列データの特徴を効果的に記述すること
+    -   時系列モデルの推定と評価
+
+
+## 時系列モデルと定常性
+
+-   **確率過程**   
+    時間を添え字として持つ確率変数列
+    \begin{equation}
+      X_{t},\;t=1,\dotsc,T
+    \end{equation}
+-   **弱定常過程** : 以下の性質をもつ確率過程 $X_t$
+    -   $X_{t}$の平均は時点$t$によらない
+    -   $X_{t}$と$X_{t+h}$の共分散は時点$t$によらず時差$h$のみで定まる
+    -   特に$X_{t}$の分散は時点$t$によらない ($h=0$の場合)
+-   多くの場合，弱定常性を考えれば十分なので
+    単に **定常** ということが多い
+-   定常でない確率過程は **非定常** であるという
+
+
+## ホワイトノイズ
+
+-   定義   
+    平均$0$，分散$\sigma^{2}$
+    である確率変数の
+    確率分布$P$からの
+    独立かつ同分布な確率変数列
+    \begin{equation}
+      X_{t}
+      =
+      \epsilon_{t},
+      \quad
+      \epsilon_{t}
+      \overset{i.i.d.}{\sim} P
+    \end{equation}
+    
+    -   記号 $\mathrm{WN}(0,\sigma^{2})$ で表記
+    -   **定常** な確率過程
+
+
+## トレンドのあるホワイトノイズ
+
+-   定義   
+    $\mu,\alpha$ を定数として
+    \begin{equation}
+      X_{t}=\mu+\alpha t+\epsilon_{t},
+      \quad
+      \epsilon_{t}
+      \sim
+      \mathrm{WN}(0,\sigma^2)
+    \end{equation}
+    で定義される確率過程
+    
+    -   **非定常** な確率過程
+    -   [トレンド項(平均値の変化)は現象に応じて一般化される](color:gray)
+
+
+## ランダムウォーク
+
+-   定義   
+    $X_0$ を定数もしくは確率変数として
+    \begin{equation}
+      X_{t}=X_{t-1}+\epsilon_{t},
+      \quad
+      \epsilon_{t}
+      \sim
+      \mathrm{WN}(0,\sigma^2)
+    \end{equation}
+    で帰納的に定義される確率過程
+    
+    -   分散が時間とともに増加・記憶のあるモデル
+    -   **非定常** な確率過程
+
+
+## 自己回帰過程
+
+-   定義 (次数$p$のARモデル)   
+    $a_1,\dotsc,a_p$を定数とし，
+    $X_1,\dotsc,X_p$が初期値として与えられたとき，
+    \begin{equation}
+      X_{t}=a_1X_{t-1}+\cdots+a_pX_{t-p}+\epsilon_{t},
+      \quad
+      \epsilon_{t}
+      \sim
+      \mathrm{WN}(0,\sigma^2)
+    \end{equation}
+    で帰納的に定義される確率過程
+    
+    -   ランダムウォークの一般化
+    -   無限長の記憶のある(忘却しながら記憶する)モデル
+    -   **定常にも非定常にもなる**
+
+
+## 移動平均過程
+
+-   定義 (次数$q$ のMAモデル)   
+    $b_1,\dotsc,b_q$を定数とし，
+    $X_1,\dotsc,X_q$が初期値として与えられたとき
+    \begin{equation}
+      X_{t}
+      =
+      b_1\epsilon_{t-1}+\cdots+b_q\epsilon_{t-q}+\epsilon_{t},
+      \quad
+      \epsilon_{t}
+      \sim
+      \mathrm{WN}(0,\sigma^2)
+    \end{equation}
+    で定義される確率過程
+    
+    -   有限長の記憶のあるモデル
+    -   **定常** な確率過程
+
+
+## 自己回帰移動平均過程
+
+-   定義 (次数$(p,q)$のARMAモデル)   
+    $a_1,\dotsc,a_p,b_1,\dotsc,b_q$ を定数とし，
+    $X_1,\dotsc,X_{\max\{p,q\}}$ が初期値として与えられたとき
+    \begin{align}
+      X_{t}
+      &=
+        a_1X_{t-1}+\cdots+a_pX_{t-p}\\
+      &\quad+
+        b_1\epsilon_{t-1}+\cdots+b_q\epsilon_{t-q}
+        +\epsilon_{t},\\
+      &\quad
+        \epsilon_{t}
+        \sim
+        \mathrm{WN}(0,\sigma^2)
+    \end{align}
+    で帰納的に定まる確率過程
+    
+    -   AR・MAモデルの一般化・基本的な時系列モデル
+    -   **定常にも非定常にもなる**
+
+
+## 自己共分散・自己相関
+
+-   弱定常な確率過程 : $X_{t},\;t=1,\dotsc,T$
+    -   $X_{t}$ と $X_{t+h}$ の共分散は時点$t$によらずラグ$h$のみで定まる   
+        **自己共分散** (定常過程の性質よりラグは$h\ge0$を考えればよい)
+        \begin{equation}
+          \gamma(h)
+          =
+          \mathrm{Cov}(X_{t},X_{t+h})
+        \end{equation}
+    -   $X_{t}$ と $X_{t+h}$ の相関も$t$によらずラグ$h$のみで定まる   
+        **自己相関**
+        \begin{equation}
+          \rho(h)
+          =\gamma(h)/\gamma(0)
+          =
+          \mathrm{Cov}(X_{t},X_{t+h})/\mathrm{Var}(X_{t})
+        \end{equation}
+-   異なる時点間での観測データの従属関係を要約するための最も基本的な統計量
+
+
+## 標本自己共分散・標本自己相関
+
+-   観測データ $X_1,\dotsc,X_{T}$ からの推定
+    -   ラグ$h$の自己共分散の推定 : 標本自己共分散
+        \begin{equation}
+          \hat\gamma(h)
+          =
+          \frac{1}{T}\sum_{t=1}^{T-h}(X_{t}-\bar{X})(X_{t+h}-\bar{X})
+        \end{equation}
+        $\bar{X}=\frac{1}{T}\sum_{t=1}^TX_{t}$ は標本平均
+    -   ラグ$h$での自己相関の推定 : 標本自己相関
+        \begin{equation}
+          \hat\gamma(h)/\hat\gamma(0)
+          =
+          \frac{\sum_{t=1}^{T-h}(X_{t}-\bar{X})(X_{t+h}-\bar{X})}{\sum_{t=1}^T(X_{t}-\bar{X})^2}
+        \end{equation}
+
+
+### 同じモデルに従うAR過程の例 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' 時系列の生成
+set.seed(12345) # 乱数のシード
+Tmax <- 500 # 時系列の長さ t=1,..,Tmax
+K <- 4 # 表示する時系列の数 (4つを並べて比較する)
+ts_ar <- ts(replicate(K, arima.sim(list(ar = c(0.67, 0.26)),
+                                   n = Tmax,
+                                   innov = rnorm(Tmax))))
+ts_ma <- ts(replicate(K, arima.sim(list(ma = c(0.44, -0.28)),
+                                   n = Tmax,
+                                   innov = rnorm(Tmax))))
+ts_arma <- ts(replicate(K, arima.sim(list(ar = c(0.8, -0.64),
+                                          ma = c(-0.5)),
+                                   n = Tmax,
+                                   innov = rnorm(Tmax))))
+ts_arima <- ts(replicate(K, arima.sim(list(order = c(2,1,1),
+                                           ar = c(0.8, -0.64),
+                                           ma = c(-0.5)),
+                                   n = Tmax,
+                                   innov = rnorm(Tmax))))
+#' AR(2)の描画
+ts_ar |>
+  as_tsibble() |>
+  autoplot(value, show.legend = FALSE) +
+  labs(title = expression(X[t] == 0.67*X[t-1] + 0.26*X[t-2] + epsilon[t]),
+       x = "Time", y = "Observation")
+```
+
+
+### AR過程の自己相関 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' AR(2)モデルの自己相関
+ts_ar |> as_tsibble() |> ACF(value) |>
+  autoplot() +          # 格子状に並べるには facet を指定する
+  facet_wrap(key ~ .) + # 適宜調整してくれる
+  labs(title = "AR(2)")
+```
+
+
+### 同じモデルに従うMA過程の例 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' MA(2)の描画
+ts_ma |>
+  as_tsibble() |>
+  autoplot(value, show.legend = FALSE) +
+  labs(title = expression(X[t] == 0.44*epsilon[t-1] - 0.28*epsilon[t-2] + epsilon[t]),
+       x = "Time", y = "Observation")
+```
+
+
+### MA過程の自己相関 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' MA(2)モデルの自己相関
+ts_ma |> as_tsibble() |> ACF(value) |>
+  autoplot() + 
+  facet_wrap(key ~ .) +
+  labs(title = "MA(2)")
+```
+
+
+### 同じモデルに従うARMA過程の例 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' ARMA(2,1)の描画
+ts_arma |>
+  as_tsibble() |>
+  autoplot(value, show.legend = FALSE) +
+  labs(title = expression(X[t] == 0.8*X[t-1] - 0.64*X[t-2] - 0.5*epsilon[t-1] + epsilon[t]),
+       x = "Time", y = "Observation")
+```
+
+
+### ARMA過程の自己相関 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' ARMA(2,1)モデルの自己相関
+ts_arma |> as_tsibble() |> ACF(value) |>
+    autoplot() + 
+    facet_wrap(key ~ .) +
+    labs(title = "ARMA(2,1)")
+```
+
+
+# 実習 {background-color="#fef4f4"}
+
+
+# ARモデルの推定
+
+
+## 自己共分散・自己相関
+
+-   平均$0$の弱定常な確率過程 : $X_{t},\;t=1,\dotsc,T$
+    -   $X_{t}$ と $X_{t+h}$ の共分散は時点$t$によらずラグ$h$のみで定まる   
+        **自己共分散** 
+        \begin{equation}
+          \gamma(h)
+          =
+          \mathrm{Cov}(X_{t},X_{t+h})
+          =
+          \mathbb{E}[X_{t}X_{t+h}]
+        \end{equation}
+    -   $X_{t}$と$X_{t+h}$の相関も$t$によらずラグ$h$のみで定まる   
+        **自己相関係数**
+        \begin{equation}
+          \rho(h)
+          =\mathrm{Cov}(X_{t},X_{t+h})/\mathrm{Var}(X_{t})
+          =\gamma(h)/\gamma(0)
+        \end{equation}
+
+
+## 自己共分散とARモデル
+
+-   AR(p)モデル : 
+    \begin{equation}
+      X_{t}
+      =
+      a_{1}X_{t-1}+a_{2}X_{t-2}+\dotsb+a_{p}X_{t-p}+\epsilon_{t}
+    \end{equation}
+-   係数と自己共分散の関係
+    
+    \begin{align}
+      \gamma(h)
+      &=
+        \mathbb{E}[X_{t}X_{t+h}]\\
+      &=
+        \mathbb{E}[X_{t}(a_{1}X_{t+h-1}+\dotsb+a_{p}X_{t+h-p}+\epsilon_{t+h})]\\
+      &=
+        a_{1}\mathbb{E}[X_{t}X_{t+h-1}]
+        +\dotsb
+        +a_{p}\mathbb{E}[X_{t}X_{t+h-p}]
+        +\mathbb{E}[X_{t}\epsilon_{t+h}]\\
+      &=
+        a_{1}\gamma(h-1)
+        +\dotsb+
+        a_{p}\gamma(h-p)
+    \end{align}
+
+
+## Yule-Walker方程式
+
+-   $1\le h\le p$ を考えると以下の関係が成り立つ
+    \begin{equation}
+      \begin{pmatrix}
+        \gamma(1)\\
+        \gamma(2)\\
+        \vdots\\
+        \gamma(p)
+      \end{pmatrix}
+      =
+      \begin{pmatrix}
+        \gamma(0)&\gamma(-1)&\dots&\gamma(-p+1)\\
+        \gamma(1)&\gamma(0)&\dots&\gamma(-p+2)\\
+        \vdots&\vdots&\ddots&\vdots\\
+        \gamma(p-1)&\gamma(p-2)&\dots&\gamma(0)
+      \end{pmatrix}
+      \begin{pmatrix}
+        a_{1}\\
+        a_{2}\\
+        \vdots\\
+        a_{p}
+      \end{pmatrix}
+    \end{equation}
+    
+    -   行列は Toeplitz 行列と呼ばれる
+    -   行列が正則ならばARの係数は一意に求まる
+
+
+## 偏自己相関
+
+-   AR(p)モデル
+    \begin{equation}
+      X_{t}
+      =
+      a_{1}X_{t-1}+a_{2}X_{t-2}+\dotsb+a_{p}X_{t-p}+\epsilon_{t}
+    \end{equation}
+    
+    -   ラグ$p$の **偏自己相関係数**   
+        AR(p)モデルを仮定したときの$a_{p}$の推定値
+        (Yule-Walker方程式の解)
+    -   ラグ$p$の特別な **自己相関係数**   
+        $a_{1}=a_{2}=\dotsb=a_{p-1}=0$のときの$\rho(p)$ (**特殊なモデルにおける解釈**)
+        \begin{equation}
+          \mathbb{E}[X_{t}X_{t+p}]=a_{p}\mathbb{E}[X_{t}X_{t}]
+          \;\Rightarrow\; \gamma(p)=a_{p}\gamma(0)
+          \;\Rightarrow\; \rho(p)=a_{p}
+        \end{equation}
+
+
+### AR過程の偏自己相関 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' AR(2)モデルの偏自己相関
+ts_ar |> as_tsibble() |> PACF(value) |>
+    autoplot() + 
+    facet_wrap(key ~ .) + 
+    labs(title = "AR(2)")
+```
+
+
+### MA過程の偏自己相関 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' MA(2)モデルの偏自己相関
+ts_ma |> as_tsibble() |> PACF(value) |>
+    autoplot() + 
+    facet_wrap(key ~ .) +
+    labs(title = "MA(2)")
+```
+
+
+### ARMA過程の偏自己相関 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' ARMA(2,1)モデルの偏自己相関
+ts_arma |> as_tsibble() |> PACF(value) |>
+    autoplot() + 
+    facet_wrap(key ~ .) +
+    labs(title = "ARMA(2,1)")
+```
+
+
+## モデルの推定に関する補足
+
+-   ARMAモデルの推定方法は主に以下の3つ
+    -   Yule-Walker方程式 (AR過程)
+    -   最小二乗
+        -   予測誤差の平方和の最小化
+        -   回帰と同じだが，従属系列のため多重共線性に注意
+    -   最尤推定
+        -   WNの分布を仮定して同時尤度関数を設定
+        -   非線形最適化を行う
+-   一般にモデルは近似なので，どの推定が良いかは問題による
+
+
+## 非定常過程の変換
+
+-   定常過程とみなせるように変換して分析
+    -   階差の利用
+        \begin{equation}
+          X_{t}=X_{t-1}+\epsilon_{t}
+          \quad\Rightarrow\quad
+          Y_{t}=X_{t}-X_{t-1}=\epsilon_{t}
+        \end{equation}
+        
+        -   ランダムウォーク : 階差をとるとホワイトノイズ(定常過程)
+        -   **ARIMA過程** : 階差をとるとARMA過程になる確率過程
+    -   対数変換の利用
+        \begin{equation}
+          X_{t}=(1+\epsilon_{t})X_{t-1}
+          \quad\Rightarrow\quad
+          Y_{t}=\log(X_{t})-\log(X_{t-1})
+          =\log(1+\epsilon_{t})
+          \simeq\epsilon_{t}
+        \end{equation}
+        
+        -   対数変換と階差で微小な比率の変動を抽出
+
+
+# 実習 {background-color="#fef4f4"}
+
+
+# モデルによる予測
+
+
+## ARMAモデルによる予測
+
+-   推定したモデルを用いて$n$期先を予測
+    -   ARモデル : 観測時点までの観測値を用いて回帰
+    -   MAモデル : 観測時点までのホワイトノイズで回帰
+    -   ARMAモデル : 上記の複合
+-   いずれも $n$が大きいと不確定性が増大
+-   階差による変換は累積(階差の逆変換)により推定
+-   推定したノイズの不確定性にもとづき信頼区間を構成
+
+
+### ARIMAモデル(階差ありARMA)による予測 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+ap_tsbl <- AirPassengers |> as_tsibble()
+ap_train <- ap_tsbl |> filter_index(~ "1958-12") # 訓練データ
+ap_test  <- ap_tsbl |> filter_index("1959-01" ~ .) # 試験データ(2年分)
+ap_fit <-
+  ap_train |>
+  model(
+    arima = ARIMA(log(value)),
+    ets = ETS(log(value)),
+    )
+ap_fit |> dplyr::select(arima) |>
+  forecast(h = nrow(ap_test)) |>
+  autoplot(ap_train) +
+  autolayer(ap_test, value, colour = "purple") +
+  labs(title = "Forecast by SARIMA model",
+       x = "Year", y = "Passengers/1000")
+```
+
+
+## 分解モデルによる予測
+
+-   **トレンド** + **季節** + **ランダム** 成分への分解
+    \begin{equation}
+      X_{t}=T_{t}+S_{t}+R_{t}
+    \end{equation}
+    あるいは
+    \begin{equation}
+      X_{t}=T_{t}\times S_{t}\times R_{t}\qquad
+      (\log X_{t}=\log T_{t} + \log S_{t} + \log R_{t})
+    \end{equation}
+    
+    -   トレンド成分 : 時間の関数やランダムウォークなどを想定
+    -   季節成分 : 周期的な関数を想定
+    -   ランダム成分 : ARMAモデルなどを想定
+-   分解の考え方
+    -   ランダム成分 : 適切な幅の移動平均が0
+    -   季節成分 : 1周期の平均が0
+
+
+## Holt-Winter の方法
+
+-   指数平滑化を用いた加法的分解モデルによる予測
+    \begin{align}
+      l_{t} &= \alpha (x_{t}-s_{t{-}m}) + (1-\alpha) (l_{t{-}1}+b_{t{-}1})\\
+      b_{t} &= \beta (l_{t}-l_{t{-}1}) + (1-\beta) b_{t{-}1}\\
+      s_{t} &= \gamma (x_{t}-l_{t}) + (1-\gamma) s_{t{-}m}\\
+      \hat{x}_{t{+}h|t} &= l_{t} + b_{t}\times h + s_{t{-}m{+}h}
+    \end{align}
+    
+    -   $l_{t},b_{t}$は時刻$t$における平均と傾きの推定値
+    -   $s_{t}$は時刻$t$における季節成分，$m$は季節性の周期
+
+---
+
+-   時刻$t,t{-}1$における推定を平滑化して推定量を構成
+-   ETS (error-trend-seasonal) モデルの一つ
+    -   基本的な考え方は乗法的分解に拡張可能
+    -   拡張したのがETSモデルとも言える
+-   状態空間モデルの特殊な場合とも考えられる
+
+
+### ETSモデル(exponential smoothing)による予測 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+ap_fit |> dplyr::select(ets) |>
+  forecast(h = nrow(ap_test)) |>
+  autoplot(ap_train) +
+  autolayer(ap_test, value, colour = "purple") +
+  labs(title = "Forecast by ETS model",
+       x = "Year", y = "Passengers/1000")
+```
+
+
+# 解析事例
+
+
+## COVID-19 の感染者数の分析
+
+-   厚生労働省の COVID-19 のデータ
+    -   陽性者数 (新規・累積)
+    -   重症者数 (推移・性別・年齢別)
+    -   死者数 (推移・性別・年齢別・累積)
+    -   入院治療等を要する者等推移
+    -   集団感染等発生状況
+-   以下の解析で用いるデータ
+    -   日毎の全国・各都道府県の新規陽性者数 (感染者数)
+        <https://covid19.mhlw.go.jp/public/opendata/newly_confirmed_cases_daily.csv>
+
+
+## 感染者数の推移 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+### 基本的な時系列モデルによる予測
+### 厚生労働省のCOVID-19の感染者数データを用いた例
+
+#' データの取得と整理 
+cp_tbl <-
+    read_csv("https://covid19.mhlw.go.jp/public/opendata/newly_confirmed_cases_daily.csv") |>
+    dplyr::select(1:2) |>
+    set_names(c("date","patients")) |>
+    mutate(date = as_date(date))
+
+#' 時系列データ(tsibbleクラス)への変更
+cp_tsbl <-
+    cp_tbl |>
+    as_tsibble(index = date)
+
+#' データ(全国・全期間)の表示
+cp_tsbl |>
+    autoplot(patients, colour = "skyblue") +
+    geom_col(fill = "skyblue") + # 塗り潰しを行う
+    labs(title = "COVID-19 patients in Japan",
+         x = "date",
+         y = "number of patients")
+```
+
+
+## 第3波における感染者数の推移 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#'
+#' 第3波 (2020/9/15-2021/1/31) に着目する
+#' 
+cp_3rd_train <- # 訓練データ
+    cp_tsbl |>
+    filter_index("2020-09-15" ~ "2020-11-30")
+cp_3rd_test <-  # 試験データ
+    cp_tsbl |>
+    filter_index("2020-12-01" ~ "2021-01-31")
+#' 第3波の表示
+bind_rows(cp_3rd_train,cp_3rd_test) |>
+    autoplot(patients, colour = "skyblue") +
+    geom_col(fill = "skyblue") + # 塗り潰しを行う
+    labs(title = "COVID-19 patients in Japan",
+         x = "date",
+         y = "number of patients")
+```
+
+
+## 基礎分析 (分析対象 : 2020/9/15-11/30) {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' 階差系列の描画
+cp_3rd_train |>
+    gg_tsdisplay(difference(patients),
+                 plot_type = "partial")
+#' 7日周期の影響があることがわかる
+```
+
+
+### 時系列 (対数変換+階差) {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' 対数変換+階差系列の描画
+cp_3rd_train |>
+    gg_tsdisplay(difference(log(patients)),
+                 plot_type = "partial")
+#' やはり7日周期の影響があることがわかる
+```
+
+
+### 時系列 (対数変換+階差+7日階差) {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' 7日の周期(季節成分)での階差系列の描画
+cp_3rd_train |>
+    gg_tsdisplay(difference(difference(log(patients), lag = 7)),
+                 lag_max = 21,
+                 plot_type = "partial")
+#' 7日の相関は負になっているので，季節階差は取らなくても良さそう
+```
+
+
+## ARIMA モデルによる推定
+
+-   推定された ARIMA モデル
+
+```{r}
+#' 以下では対数変換した系列に対してARIMAモデルをあてはめる
+cp_3rd_arima <-
+    cp_3rd_train |>
+    model(ARIMA(log(patients) ~ PDQ(D = 0)))
+#' 推定結果の検討
+cp_3rd_arima |> report()
+## cp_3rd_arima |> accuracy()
+## cp_3rd_arima |> glance()
+```
+
+
+### あてはめ値 {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' データとあてはめ値を表示
+cp_3rd_arima |>
+    augment() |>
+    autoplot(patients, colour = "skyblue") +
+    geom_line(aes(y = .fitted), colour = "orange") +
+    labs(title = "Fitted by ARIMA model",
+         x = "date", y = "log(patients)")
+```
+
+
+### 診断プロット {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' 残差の診断
+cp_3rd_arima |> gg_tsresiduals()
+#' 残差の相関はだいぶ消えているので，そこそこ良いモデルといえそう
+```
+
+
+### 予測値 (60日分，80%信頼区間) {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+#' 後半を予測してみる
+cp_3rd_arima |> 
+  forecast(h = nrow(cp_3rd_test)) |>
+  autoplot(cp_3rd_train, level = 80) +
+  autolayer(cp_3rd_test, .vars = patients, colour = "red") +
+  labs(title = "Prediction by ARIMA model")
+```
+
+
+## 分析のまとめ
+
+-   感染者数の推移は非定常なデータ
+-   構造が時不変と考えられる区間を捉えれば
+    
+    -   時系列の適切な変換 (指数的な増大のため対数変換)
+    -   基本的なARMAモデル (階差系列にARMAモデルを適用)
+    
+    の組み合わせである程度の分析は可能
+
+
+# 実習 {background-color="#fef4f4"}

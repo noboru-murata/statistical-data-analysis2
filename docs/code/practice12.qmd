@@ -5,21 +5,37 @@ date: "`r Sys.Date()`"
 format:
     html: 
       toc: true
-      html-math-method: katex
+      code-tools: true
+      include-in-header:
+        text: |
+          <style>
+          /* code-tools メニューを画面右上に固定追従させる */
+          #quarto-code-tools-menu {
+            position: fixed;
+            top: 1.2rem;
+            right: 1.5rem;
+            z-index: 1030;
+            background-color: var(--bs-body-bg, #ffffff);
+            padding: 0.35rem 0.65rem;
+            border: 1px solid var(--bs-border-color, #dee2e6);
+            border-radius: 0.375rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+          }
+          </style>      
       self-contained: true
       grid: 
         margin-width: 350px
 execute: 
-  echo: true
-  warning: false
+  echo: fenced
 reference-location: margin
 citation-location: margin
 tbl-cap-location: margin
 fig-cap-location: margin
+warning: false
 editor: visual
 ---
 
-## 準備
+# 準備
 
 以下で利用する共通パッケージを読み込む．
 
@@ -55,22 +71,21 @@ if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
 } else {jp_font <- NULL}
 ```
 
-## 時系列解析に用いる関数
+# 時系列解析に用いる関数
 
 時系列解析のためのパッケージは多岐に渡るが， 本講義では `tidyverse` の考え方に沿って時系列解析用に開発されているパッケージ群である `tidyverts` を主に取り上げる． 以下に本講義で扱う範囲内の `base R` および `tidyverts` の基本的な関数を説明する．
 
--   *stats* : base R の基本的な統計に関するパッケージ
-    -   関数 `ts()`, `acf()` など
-    -   標準でインストールされている
--   *fable/tsibble/feasts* : 時系列のためのパッケージ
-    -   <https://tidyverts.org> (開発元)
-    -   `forecast` パッケージの `tidyverse` 版
-    -   関数 `ARIMA()`, `ACF()`, `autoplot()` など
+- *stats* : base R の基本的な統計に関するパッケージ
+  - 関数 `ts()`, `acf()` など
+  - 標準でインストールされている
+- **fable/tsibble/feasts** : 時系列のためのパッケージ
+  - <https://tidyverts.org> (開発元)
+  - `forecast` パッケージの `tidyverse` 版
+  - 関数 `ARIMA()`, `ACF()`, `autoplot()` など
 
 1次元の時系列はベクトル， 多次元の時系列はデータフレームとして表すことができるが， 時刻や周期といった時系列特有の情報を扱いやすくするために 時系列特有のクラスがいくつか定義されている． 最も単純な時系列の作成は以下の関数 `stats::ts()` を用いる．
 
-::: callout-note
-### 時系列の作成
+## 時系列の作成
 
 ``` r
 ts(data = NA, start = 1, end = numeric(), frequency = 1,
@@ -83,7 +98,6 @@ ts(data = NA, start = 1, end = numeric(), frequency = 1,
 #' frequency: 単位時間あたりの観測回数
 #' 詳細は '?stats::ts' を参照
 ```
-:::
 
 典型的な使い方は以下のようになる．
 
@@ -97,10 +111,9 @@ ts(data = x, start = c(2020,3), frequency =4) # 四半期ごと
 
 `ts` クラスのオブジェクトは通常その時間情報を利用して処理が行われるため， 関数によっては扱いがベクトルと異なる場合があるので注意する必要がある．
 
-`tidyverts` では関数 `tsibble::tsibble()` を用いて 時系列版の`tibble` クラスを作成する．
+`tidyverts` では関数 `tsibble::tsibble()` を用いて 時系列版の~tibble~ クラスを作成する．
 
-::: callout-note
-### 時系列の作成
+## 時系列の作成
 
 ``` r
 tsibble(..., key = NULL, index, regular = TRUE, .drop = TRUE)
@@ -118,7 +131,6 @@ as_tsibble(x, key = NULL, index,
 #' x: データ(時系列オブジェクトやデータフレーム)
 #' 詳細は '?tsibble::as_tsibble' を参照
 ```
-:::
 
 以下は使い方の例である．
 
@@ -134,14 +146,12 @@ AirPassengers |> as_tsibble() # 時系列オブジェクトの変換
 
 時系列の視覚化には関数 `fabletools::autoplot()` を利用すればよい．
 
-::: callout-note
-### 時系列の描画
+## 時系列の描画
 
 ``` r
 autoplot(object, .vars = NULL, ...)
 #' 詳細は '?fabletools::autoplot.tbl_ts()'を参照
 ```
-:::
 
 以下のように1次元でも多次元でも使うことができる．
 
@@ -162,27 +172,28 @@ z |> as_tsibble() |>
     facet_grid(key ~ .) # 別にする場合は facet を指定すればよい
 ```
 
-## 基本的な時系列モデル
+# 基本的な時系列モデル
 
-### 問題
+## 問題
 
 指定された確率過程を生成して図示しなさい．
 
--   平均0，分散4の正規分布に従うホワイトノイズ．
--   上記のホワイトノイズに初期値-1で単位時刻あたり1/20で増加するトレンドを持つ確率過程．
--   上記のホワイトノイズから生成されるランダムウォーク．
+- 平均0，分散4の正規分布に従うホワイトノイズ．
+- 上記のホワイトノイズに初期値-1で単位時刻あたり1/20で増加するトレンドを持つ確率過程．
+- 上記のホワイトノイズから生成されるランダムウォーク．
 
-### 解答欄
+## 解答欄
 
 ```{r}
 
 ```
 
-### 解答例
+## 解答例
 
 以下で作成する時系列に共通な変数を定義しておく．
 
 ```{r}
+#| code-fold: true
 Tmax <- 200 # 時系列の長さ t=1,..,Tmax
 K <- 5 # 生成する時系列の数
 #' set.seed(123) # 必要なら乱数のシード値を指定する
@@ -191,6 +202,7 @@ K <- 5 # 生成する時系列の数
 ホワイトノイズの生成と図示を行う．
 
 ```{r}
+#| code-fold: true
 x <- ts(rnorm(Tmax, sd=2)) # 分散4=標準偏差2
 #' x <- ts(rt(n, df=4)) # 正規分布ではなく，例えば自由度4のt分布の場合
 x |>
@@ -222,6 +234,7 @@ x |>
 トレンドのあるホワイトノイズの生成と図示を行う．
 
 ```{r}
+#| code-fold: true
 x <- ts(rnorm(Tmax, sd=2) -1 + 0.05*(1:Tmax))
 x |> as_tsibble() |> autoplot(value)
 ```
@@ -229,6 +242,7 @@ x |> as_tsibble() |> autoplot(value)
 ランダムウォークは定義に則って再帰的に計算すればよい．
 
 ```{r}
+#| code-fold: true
 x <- ts(rnorm(Tmax, sd=2)) # はじめは epsilon が入っている
 for(t in 2:Tmax) {
     x[t] <- x[t-1] + x[t] # 順に足し合わせていく
@@ -239,6 +253,7 @@ x |> as_tsibble() |> autoplot(value)
 同じ演算をする関数が用意されている．
 
 ```{r}
+#| code-fold: true
 x <- ts(cumsum(rnorm(Tmax, sd=2))) # 逐次的に加算を行う関数
 x |> as_tsibble() |> autoplot(value)
 ```
@@ -250,6 +265,7 @@ x |> as_tsibble() |> autoplot(value)
 ホワイトノイズの場合でいくつかの図示の方法を例示する．
 
 ```{r}
+#| code-fold: true
 z <- ts(replicate(K, # K回以下の関数を実行する
                   rnorm(Tmax, sd = 2)))
 z |> as_tsibble() |>
@@ -268,6 +284,7 @@ z |> as_tsibble() |>
 トレンドのあるホワイトノイズの一例は以下のようになる．
 
 ```{r}
+#| code-fold: true
 z <- ts(replicate(K,
                   rnorm(Tmax, sd = 2) -1 + 0.05*(1:Tmax)))
 z |> as_tsibble() |>
@@ -279,6 +296,7 @@ z |> as_tsibble() |>
 ランダムウォークの一例は以下のようになる．
 
 ```{r}
+#| code-fold: true
 z <- ts(replicate(K,
                   cumsum(rnorm(Tmax, sd=2))))
 z |> as_tsibble() |>
@@ -287,27 +305,28 @@ z |> as_tsibble() |>
          x = "Time", y = "Observations")
 ```
 
-## より一般の時系列モデル
+# より一般の時系列モデル
 
-### 問題
+## 問題
 
 平均0，分散1のホワイトノイズを用いて，以下の指定された確率過程を生成し，図示しなさい．
 
--   係数 $a_{1}=0.67,a_{2}=0.26$ を持つAR(2)過程．
--   係数 $b_{1}=0.44,b_{2}=0.08$ を持つMA(2)過程．
--   係数 $a_{1}=0.8,a_{2}=-0.64,b_{1}=-0.5$ を持つARMA(2,1)過程．
+- 係数 $a_{1}=0.67,a_{2}=0.26$ を持つAR(2)過程．
+- 係数 $b_{1}=0.44,b_{2}=0.08$ を持つMA(2)過程．
+- 係数 $a_{1}=0.8,a_{2}=-0.64,b_{1}=-0.5$ を持つARMA(2,1)過程．
 
-### 解答欄
+## 解答欄
 
 ```{r}
 
 ```
 
-### 解答例
+## 解答例
 
 前の練習問題と同じように設定する．
 
 ```{r}
+#| code-fold: true
 Tmax <- 200 # 時系列の長さ t=1,..,Tmax
 K <- 5 # 生成する時系列の数
 ```
@@ -315,6 +334,7 @@ K <- 5 # 生成する時系列の数
 AR(2)モデルのシミュレーションを行う．
 
 ```{r}
+#| code-fold: true
 a <- c(0.67, 0.26) # ARの係数
 epsilon <- rnorm(Tmax) # epsilonを生成
 x <- double(Tmax)      # 変数を用意
@@ -328,6 +348,7 @@ x |> ts() |> as_tsibble() |> autoplot(value)
 複数の系列を表示するには，以下に一連の手続きを記述して関数化しておくのが良い．
 
 ```{r}
+#| code-fold: true
 my_ar <- function(a, epsilon){ 
     p <- length(a) # 次数pを取得
     Tmax <- length(epsilon) # 時系列の長さを取得
@@ -350,6 +371,7 @@ x |> ts() |> as_tsibble() |> autoplot(value)
 データフレームを作成して表示する． 後の演習で作成した時系列データを利用するので，適当なオブジェクトに保存しておく．
 
 ```{r}
+#| code-fold: true
 ts_ar <- ts(replicate(K, my_ar(a = a, epsilon = rnorm(Tmax))))
 ts_ar |> as_tsibble() |>
     autoplot(value, show.legend = FALSE) +
@@ -359,6 +381,7 @@ ts_ar |> as_tsibble() |>
 MA(2)モデルのシミュレーションを行う．
 
 ```{r}
+#| code-fold: true
 b <- c(0.44, 0.08) # MAの係数
 epsilon <- rnorm(Tmax)
 x <- ts(double(Tmax))
@@ -372,6 +395,7 @@ x |> ts() |> as_tsibble() |> autoplot(value)
 同様に複数の系列を表示する．
 
 ```{r}
+#| code-fold: true
 my_ma <- function(b, epsilon){
     q <- length(b) # 次数qを取得
     Tmax <- length(epsilon) # 時系列の長さを取得
@@ -391,6 +415,7 @@ ts_ma |> as_tsibble() |>
 ARMA(2,1)モデルのシミュレーションを行う．
 
 ```{r}
+#| code-fold: true
 a <- c(0.8, -0.64) # ARの係数
 b <- -0.5          # MAの係数
 epsilon <- rnorm(Tmax)
@@ -406,6 +431,7 @@ x |> ts() |> as_tsibble() |> autoplot(value)
 複数の系列を表示する．
 
 ```{r}
+#| code-fold: true
 my_arma <- function(a, b, epsilon){
     p <- length(a)
     q <- length(b)
@@ -438,12 +464,11 @@ arima.sim(model = list(ar = c(0.8, -0.64), # ARの係数ベクトル
 詳細は `?stats::arima.sim()` を参照のこと
 :::
 
-## 自己相関
+# 自己相関
 
 自己相関や相互相関および共分散の計算には 関数 `feats::ACF()` を用いればよい．
 
-::: callout-note
-### 相関
+## 相関
 
 ``` r
 ACF(.data,  y, ...,  lag_max = NULL,
@@ -456,9 +481,8 @@ ACF(.data,  y, ...,  lag_max = NULL,
 #' demean: 共分散の計算において平均を引くか否か
 #' 詳細は '?feats::ACF' を参照
 ```
-:::
 
-関数 `ACF()`の返値を関数 `autoplot()` に渡せば 適切なグラフを描画することができる．
+関数 `ACF()~の返値を関数 ~autoplot()` に渡せば 適切なグラフを描画することができる．
 
 ```{r}
 #| eval: false
@@ -488,31 +512,33 @@ acf(x, lag.max = NULL,
 引数 `plot` の真偽で描画するか，計算のみするかを制御できる．
 :::
 
-### 問題
+## 問題
 
 以下の問に答えなさい．
 
--   同じAR過程のモデルから生成した時系列の自己相関を比較しなさい．(前の練習問題を利用すればよい)
--   MA過程についても同様な比較を行いなさい．
--   ARMA過程についても同様な比較を行いなさい．
+- 同じAR過程のモデルから生成した時系列の自己相関を比較しなさい．(前の練習問題を利用すればよい)
+- MA過程についても同様な比較を行いなさい．
+- ARMA過程についても同様な比較を行いなさい．
 
-### 解答欄
+## 解答欄
 
 ```{r}
 
 ```
 
-### 解答例
+## 解答例
 
 格子状に表示する時系列の数を設定する．
 
 ```{r}
+#| code-fold: true
 K <- 4 # 4つを並べて比較する
 ```
 
 前問で作成したAR(2)モデルの自己相関を計算し，視覚化する．
 
 ```{r}
+#| code-fold: true
 ts_ar |> as_tsibble() |> ACF(value) # 計算結果はtsibbleクラスになる
 ts_ar |> as_tsibble() |> ACF(value) |> autoplot()
 ts_ar[,1:K] |> as_tsibble() |> ACF(value) |>
@@ -539,6 +565,7 @@ tsb_ar |>
 同様にMA(2)モデルの自己相関を計算し，視覚化する．
 
 ```{r}
+#| code-fold: true
 ts_ma[,1:K] |> as_tsibble() |> ACF(value) |>
     autoplot() + 
     facet_wrap(key ~ ., nrow = 2) +
@@ -548,6 +575,7 @@ ts_ma[,1:K] |> as_tsibble() |> ACF(value) |>
 ARMA(2,1)モデルの自己相関を計算し，視覚化する．
 
 ```{r}
+#| code-fold: true
 ts_arma[,1:K] |> as_tsibble() |> ACF(value) |>
     autoplot() + 
     facet_wrap(key ~ ., nrow = 2) +

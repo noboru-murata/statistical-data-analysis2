@@ -24,9 +24,9 @@ library(broom.helpers) # gtsummary のいくつかの関数で利用(インス�
 library(MASS)          # パッケージ MASS に含まれる判別分析のための関数を利用
 library(cluster)       # クラスタ分析のためのパッケージ
 library(ggdendro)      # ggplot でデンドログラムを描くためのパッケージ
+library(fable)         # 時系列関連
 library(tsibble)       # 時系列を扱うためのパッケージ
 library(feasts)        # ggplotで時系列を扱うための拡張パッケージ
-library(fable)         # 時系列関連
 library(ggtime)        # 時系列関連
 #' 日本語表示の設定
 #' 出力形式に応じた作図デバイス
