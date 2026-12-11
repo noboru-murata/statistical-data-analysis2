@@ -40,6 +40,7 @@ editor: visual
 以下で利用する共通パッケージを読み込む．
 
 ```{r}
+#| code-fold: true
 library(conflicted) 
 conflicts_prefer(   
     dplyr::filter(),
@@ -61,7 +62,6 @@ if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
     update_geom_defaults("label", list(family = theme_get()$text$family))
     update_geom_defaults("text_repel", list(family = theme_get()$text$family))
     update_geom_defaults("label_repel", list(family = theme_get()$text$family))
-    par(family = jp_font)
 } else {jp_font <- NULL}
 ```
 
@@ -223,6 +223,7 @@ js_kmeans |>
 関数 `cluster::clusplot()` を用いる場合は以下のようにすればよい．
 
 ```{r}
+if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 clusplot(x = js_df, 
          clus = js_kmeans$cluster,              # クラスタ番号
          stand = TRUE,                          # データの標準化を行う
@@ -295,6 +296,7 @@ om_kmeans |>
 関数 `cluster::clusplot()` を用いて表示する．
 
 ```{r}
+if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 clusplot(x = om_data |>
              column_to_rownames(var = "都道府県名") |> 
              select(where(is.double)) |>
@@ -402,6 +404,7 @@ js_df |>
 関数 `cluster::clusplot()` を用いる場合も kmeans とほぼ同様に行うことができる．
 
 ```{r}
+if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 clusplot(x = js_df,
          clus = js_pam$clustering,
          stand = TRUE,
@@ -458,6 +461,7 @@ om_pam |>
 関数 `cluster::clusplot()` で表示する場合は， クラスタリングの結果が om<sub>pam</sub>\\\$clustering に保管されていることに注意する．
 
 ```{r}
+if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 clusplot(x = om_data |>
              column_to_rownames(var = "都道府県名") |> 
              select(where(is.double)) |>
@@ -664,6 +668,7 @@ js_df |> slice(-c(1,13,45,46)) |>
 デンドログラムを表示する．
 
 ```{r}
+if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 plot(js_agnes_euc, which.plots=2, 
      main="euclidean") 
 plot(js_agnes_man, which.plots=2, 
@@ -673,6 +678,7 @@ plot(js_agnes_man, which.plots=2,
 データ毎の凝集係数を表示する．
 
 ```{r}
+if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 plot(js_agnes_euc, which.plots=1, # banner plotの表示
      nmax.lab=50,   # 表示するラベルの上限 (標準は40)
      max.strlen=5,  # 表示するラベルの文字数の上限
@@ -863,6 +869,7 @@ om_df_hel |>
 om_pam <-
     om_df_hel |>
     pam(k = k)
+if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 plot(om_pam,
      which.plot = 1, # cluster::clusplot のオプションを参考
      stand = TRUE,

@@ -40,6 +40,7 @@ editor: visual
 以下で利用する共通パッケージを読み込む．
 
 ```{r}
+#| code-fold: true
 library(conflicted) 
 conflicts_prefer(   
     dplyr::filter(),
@@ -61,7 +62,6 @@ if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
     update_geom_defaults("label", list(family = theme_get()$text$family))
     update_geom_defaults("text_repel", list(family = theme_get()$text$family))
     update_geom_defaults("label_repel", list(family = theme_get()$text$family))
-    par(family = jp_font)
 } else {jp_font <- NULL}
 ```
 

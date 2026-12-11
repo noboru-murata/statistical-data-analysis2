@@ -40,6 +40,7 @@ editor: visual
 以下で利用する共通パッケージを読み込む．
 
 ```{r}
+#| code-fold: true
 library(conflicted) # 関数名の衝突を警告
   conflicts_prefer(   # 優先的に使う関数を指定
     dplyr::filter(),
