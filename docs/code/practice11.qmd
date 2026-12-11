@@ -69,7 +69,7 @@ if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
 
 以下では2つのデータセットを使用する．
 
-## `japan_social2.csv` の概要
+## `japan_social_jp.csv` の概要
 
 総務省統計局より取得した都道府県別の社会生活統計指標の一部
 
@@ -89,7 +89,7 @@ if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
 ```{r}
 #| eval: false
 js_data <-
-    read_csv("data/japan_social2.csv",
+    read_csv("data/japan_social_jp.csv",
              col_types = list(地方区分 = col_factor())) # 地方区分を因子化
 ```
 
@@ -155,7 +155,7 @@ autoplot(object, data = NULL, colour = "cluster", ...)
 
 ## 問題
 
-- データセット `japan_social2.csv` を用いて以下を確認しなさい．
+- データセット `japan_social_jp.csv` を用いて以下を確認しなさい．
   - 関数 `stats::kmeans()` を用いて各変数平均0，分散1に標準化 (関数 `base::scale()` を利用)したデータを7クラスタに分割しなさい．
   - 各クラスタ内の県名を表示しなさい．
   - 2次元散布図に各クラスタを表示しなさい．
@@ -174,7 +174,7 @@ autoplot(object, data = NULL, colour = "cluster", ...)
 ```{r}
 #| code-fold: true
 js_data <-                                            # tibble クラス
-    read_csv("data/japan_social2.csv",
+    read_csv("data/japan_social_jp.csv",
              col_types = list(地方区分 = col_factor())) # 地方区分を因子化
 js_df <-                                              # data.frame クラス
     js_data |>
@@ -334,7 +334,7 @@ pam(x, k, diss = inherits(x, "dist"),
 
 ## 問題
 
-- データセット `japan_social2.csv` を用いて以下を確認しなさい．
+- データセット `japan_social_jp.csv` を用いて以下を確認しなさい．
   - 関数 `cluster::pam()` を用いて変数平均0，絶対偏差1に標準化したデータを7クラスタに分割しなさい．
   - 各クラスタ内の県名を表示しなさい．
   - 2次元散布図に各クラスタを表示しなさい．

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-27">
+<meta name="dcterms.date" content="2026-12-11">
 
 <title>第11講 クラスタ分析</title>
 <style>
@@ -2368,7 +2368,7 @@ window.Quarto = {
   <li><a href="#準備" id="toc-準備" class="nav-link active" data-scroll-target="#準備">準備</a></li>
   <li><a href="#データセット" id="toc-データセット" class="nav-link" data-scroll-target="#データセット">データセット</a>
   <ul class="collapse">
-  <li><a href="#japan_social2.csv-の概要" id="toc-japan_social2.csv-の概要" class="nav-link" data-scroll-target="#japan_social2.csv-の概要"><code>japan_social2.csv</code> の概要</a></li>
+  <li><a href="#japan_social_jp.csv-の概要" id="toc-japan_social_jp.csv-の概要" class="nav-link" data-scroll-target="#japan_social_jp.csv-の概要"><code>japan_social_jp.csv</code> の概要</a></li>
   <li><a href="#omusubi.csv-の概要" id="toc-omusubi.csv-の概要" class="nav-link" data-scroll-target="#omusubi.csv-の概要"><code>omusubi.csv</code> の概要</a></li>
   </ul></li>
   <li><a href="#k-means-による非階層的クラスタリング" id="toc-k-means-による非階層的クラスタリング" class="nav-link" data-scroll-target="#k-means-による非階層的クラスタリング">k-means による非階層的クラスタリング</a>
@@ -2433,7 +2433,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 27, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -2479,8 +2479,8 @@ window.Quarto = {
 <section id="データセット" class="level1">
 <h1>データセット</h1>
 <p>以下では2つのデータセットを使用する．</p>
-<section id="japan_social2.csv-の概要" class="level2">
-<h2 class="anchored" data-anchor-id="japan_social2.csv-の概要"><code>japan_social2.csv</code> の概要</h2>
+<section id="japan_social_jp.csv-の概要" class="level2">
+<h2 class="anchored" data-anchor-id="japan_social_jp.csv-の概要"><code>japan_social_jp.csv</code> の概要</h2>
 <p>総務省統計局より取得した都道府県別の社会生活統計指標の一部</p>
 <p><code>japan_social.csv</code> を日本語化したもの</p>
 <ul>
@@ -2498,7 +2498,7 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: false</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>js_data <span class="ot">&lt;-</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social2.csv&quot;</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social_jp.csv&quot;</span>,</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">col_types =</span> <span class="fu">list</span>(地方区分 <span class="ot">=</span> <span class="fu">col_factor</span>())) <span class="co"># 地方区分を因子化</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -2574,7 +2574,7 @@ window.Quarto = {
 <section id="問題" class="level2">
 <h2 class="anchored" data-anchor-id="問題">問題</h2>
 <ul>
-<li>データセット <code>japan_social2.csv</code> を用いて以下を確認しなさい．
+<li>データセット <code>japan_social_jp.csv</code> を用いて以下を確認しなさい．
 <ul>
 <li>関数 <code>stats::kmeans()</code> を用いて各変数平均0，分散1に標準化 (関数 <code>base::scale()</code> を利用)したデータを7クラスタに分割しなさい．</li>
 <li>各クラスタ内の県名を表示しなさい．</li>
@@ -2595,7 +2595,7 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>js_data <span class="ot">&lt;-</span>                                            <span class="co"># tibble クラス</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social2.csv&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social_jp.csv&quot;</span>,</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">col_types =</span> <span class="fu">list</span>(地方区分 <span class="ot">=</span> <span class="fu">col_factor</span>())) <span class="co"># 地方区分を因子化</span></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>js_df <span class="ot">&lt;-</span>                                              <span class="co"># data.frame クラス</span></span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    js_data <span class="sc">|&gt;</span></span>
@@ -2842,7 +2842,7 @@ window.Quarto = {
 <section id="問題-1" class="level2">
 <h2 class="anchored" data-anchor-id="問題-1">問題</h2>
 <ul>
-<li>データセット <code>japan_social2.csv</code> を用いて以下を確認しなさい．
+<li>データセット <code>japan_social_jp.csv</code> を用いて以下を確認しなさい．
 <ul>
 <li>関数 <code>cluster::pam()</code> を用いて変数平均0，絶対偏差1に標準化したデータを7クラスタに分割しなさい．</li>
 <li>各クラスタ内の県名を表示しなさい．</li>
@@ -4369,7 +4369,7 @@ d_{\mathrm{hel}}(\boldsymbol{p},\boldsymbol{q})
 <span id="cb59-71"><a href="#cb59-71" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb59-72"><a href="#cb59-72" aria-hidden="true" tabindex="-1"></a>以下では2つのデータセットを使用する．</span>
 <span id="cb59-73"><a href="#cb59-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-74"><a href="#cb59-74" aria-hidden="true" tabindex="-1"></a><span class="fu">## `japan_social2.csv` の概要</span></span>
+<span id="cb59-74"><a href="#cb59-74" aria-hidden="true" tabindex="-1"></a><span class="fu">## `japan_social_jp.csv` の概要</span></span>
 <span id="cb59-75"><a href="#cb59-75" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb59-76"><a href="#cb59-76" aria-hidden="true" tabindex="-1"></a>総務省統計局より取得した都道府県別の社会生活統計指標の一部</span>
 <span id="cb59-77"><a href="#cb59-77" aria-hidden="true" tabindex="-1"></a></span>
@@ -4389,7 +4389,7 @@ d_{\mathrm{hel}}(\boldsymbol{p},\boldsymbol{q})
 <span id="cb59-93"><a href="#cb59-93" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb59-94"><a href="#cb59-94" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: false</span></span>
 <span id="cb59-95"><a href="#cb59-95" aria-hidden="true" tabindex="-1"></a>js_data <span class="ot">&lt;-</span></span>
-<span id="cb59-96"><a href="#cb59-96" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social2.csv&quot;</span>,</span>
+<span id="cb59-96"><a href="#cb59-96" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social_jp.csv&quot;</span>,</span>
 <span id="cb59-97"><a href="#cb59-97" aria-hidden="true" tabindex="-1"></a>             <span class="at">col_types =</span> <span class="fu">list</span>(地方区分 <span class="ot">=</span> <span class="fu">col_factor</span>())) <span class="co"># 地方区分を因子化</span></span>
 <span id="cb59-98"><a href="#cb59-98" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb59-99"><a href="#cb59-99" aria-hidden="true" tabindex="-1"></a></span>
@@ -4455,7 +4455,7 @@ d_{\mathrm{hel}}(\boldsymbol{p},\boldsymbol{q})
 <span id="cb59-161"><a href="#cb59-161" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb59-162"><a href="#cb59-162" aria-hidden="true" tabindex="-1"></a><span class="fu">## 問題</span></span>
 <span id="cb59-163"><a href="#cb59-163" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-164"><a href="#cb59-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>データセット <span class="in">`japan_social2.csv`</span> を用いて以下を確認しなさい．</span>
+<span id="cb59-164"><a href="#cb59-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>データセット <span class="in">`japan_social_jp.csv`</span> を用いて以下を確認しなさい．</span>
 <span id="cb59-165"><a href="#cb59-165" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>関数 <span class="in">`stats::kmeans()`</span> を用いて各変数平均0，分散1に標準化 (関数 <span class="in">`base::scale()`</span> を利用)したデータを7クラスタに分割しなさい．</span>
 <span id="cb59-166"><a href="#cb59-166" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>各クラスタ内の県名を表示しなさい．</span>
 <span id="cb59-167"><a href="#cb59-167" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>2次元散布図に各クラスタを表示しなさい．</span>
@@ -4473,7 +4473,7 @@ d_{\mathrm{hel}}(\boldsymbol{p},\boldsymbol{q})
 <span id="cb59-183"><a href="#cb59-183" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb59-184"><a href="#cb59-184" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
 <span id="cb59-185"><a href="#cb59-185" aria-hidden="true" tabindex="-1"></a>js_data <span class="ot">&lt;-</span>                                            <span class="co"># tibble クラス</span></span>
-<span id="cb59-186"><a href="#cb59-186" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social2.csv&quot;</span>,</span>
+<span id="cb59-186"><a href="#cb59-186" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_csv</span>(<span class="st">&quot;data/japan_social_jp.csv&quot;</span>,</span>
 <span id="cb59-187"><a href="#cb59-187" aria-hidden="true" tabindex="-1"></a>             <span class="at">col_types =</span> <span class="fu">list</span>(地方区分 <span class="ot">=</span> <span class="fu">col_factor</span>())) <span class="co"># 地方区分を因子化</span></span>
 <span id="cb59-188"><a href="#cb59-188" aria-hidden="true" tabindex="-1"></a>js_df <span class="ot">&lt;-</span>                                              <span class="co"># data.frame クラス</span></span>
 <span id="cb59-189"><a href="#cb59-189" aria-hidden="true" tabindex="-1"></a>    js_data <span class="sc">|&gt;</span></span>
@@ -4633,7 +4633,7 @@ d_{\mathrm{hel}}(\boldsymbol{p},\boldsymbol{q})
 <span id="cb59-361"><a href="#cb59-361" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb59-362"><a href="#cb59-362" aria-hidden="true" tabindex="-1"></a><span class="fu">## 問題</span></span>
 <span id="cb59-363"><a href="#cb59-363" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-364"><a href="#cb59-364" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>データセット <span class="in">`japan_social2.csv`</span> を用いて以下を確認しなさい．</span>
+<span id="cb59-364"><a href="#cb59-364" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>データセット <span class="in">`japan_social_jp.csv`</span> を用いて以下を確認しなさい．</span>
 <span id="cb59-365"><a href="#cb59-365" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>関数 <span class="in">`cluster::pam()`</span> を用いて変数平均0，絶対偏差1に標準化したデータを7クラスタに分割しなさい．</span>
 <span id="cb59-366"><a href="#cb59-366" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>各クラスタ内の県名を表示しなさい．</span>
 <span id="cb59-367"><a href="#cb59-367" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>2次元散布図に各クラスタを表示しなさい．</span>
