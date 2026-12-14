@@ -144,7 +144,7 @@ kmeans(x, centers, iter.max = 10, nstart = 1,
 #' 詳細は '?stats::kmeans' を参照
 ```
 
-### 関数 `ggfortify::autoplot()`
+### 関数 `ggfortify::autoplot.kmeans()`
 
 ``` r
 autoplot(object, data = NULL, colour = "cluster", ...)
@@ -152,6 +152,8 @@ autoplot(object, data = NULL, colour = "cluster", ...)
 #' data: クラスタリングに用いたデータ (kmeansの場合に必要)
 #' 詳細は '?ggfortify::autoplot.kmeans' を参照
 ```
+
+- オブジェクトのクラスで使うべき関数が判定されるので， `.kemean` を書く必要はない．
 
 ## 問題
 
@@ -195,7 +197,7 @@ js_kmeans <-
            nstart = 20) # 初期値を20回変更して試す
 ```
 
-関数 `stats::kmeans()` の返値 `cluster` の情報を利用して．各クラスター内の県名を表示する． `kmeans.object$cluster` または `kmeans.object[["cluster"]]` を用いればよい．
+関数 `stats::kmeans()` の返値 `cluster` の情報を利用して，各クラスター内の県名を表示する． `kmeans.object$cluster` または `kmeans.object[["cluster"]]` を用いればよい．
 
 ```{r}
 #| code-fold: true
@@ -205,7 +207,7 @@ for(i in 1:k) {
 }
 ```
 
-関数 `ggfortify::autoplot()` を用いて2次元でのクラスタ表示を行う． 前回の主成分分析を利用したクラスタの表示とほぼ同様な記述で行うことができる．
+関数 `ggfortify::autoplot.kmeans()` を用いて2次元でのクラスタ表示を行う． 前回の主成分分析を利用したクラスタの表示とほぼ同様な記述で行うことができる．
 
 ```{r}
 #| code-fold: true
@@ -330,14 +332,14 @@ pam(x, k, diss = inherits(x, "dist"),
 #' x: データフレーム，または距離行列 
 #' k: クラスタの数
 #' metric: 距離の指定(xがデータフレームの場合)
-#' stand: 標準化(平均0，絶対偏差1)
+#' stand: 標準化(平均0，平均絶対偏差1)
 #' 詳細は '?cluster::pam' を参照
 ```
 
 ## 問題
 
 - データセット `japan_social_jp.csv` を用いて以下を確認しなさい．
-  - 関数 `cluster::pam()` を用いて変数平均0，絶対偏差1に標準化したデータを7クラスタに分割しなさい．
+  - 関数 `cluster::pam()` を用いて変数平均0，平均絶対偏差1に標準化したデータを7クラスタに分割しなさい．
   - 各クラスタ内の県名を表示しなさい．
   - 2次元散布図に各クラスタを表示しなさい．
 - データセット `omusubi.csv` でも確認しなさい．
@@ -357,7 +359,7 @@ pam(x, k, diss = inherits(x, "dist"),
 k <- 7
 js_pam <-
     js_df |>  
-    pam(stand = TRUE, # 正規化(平均0 絶対偏差1)
+    pam(stand = TRUE, # 正規化(平均0 平均絶対偏差1)
         k = k)        # クラスタ数の指定
 ```
 
@@ -458,7 +460,7 @@ om_pam |>
 ```
 
 ::: column-margin
-関数 `cluster::clusplot()` で表示する場合は， クラスタリングの結果が om<sub>pam</sub>\\\$clustering に保管されていることに注意する．
+関数 `cluster::clusplot()` で表示する場合は， クラスタリングの結果が `om_pam$clustering` に保管されていることに注意する．
 
 ```{r}
 if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
@@ -515,8 +517,11 @@ bannerplot(x, w = rev(x$height), fromLeft = TRUE,
 
 ## 問題
 
-- データセット `japan_social.csv` を用いて以下を検討しなさい．
-  - 関数 `agnes()` を用いて階層的クラスタリングを行いなさい． - 標準化: 行う - データ距離: ユークリッド距離，およびマンハッタン距離 - クラスタ距離: 群平均法
+- データセット `japan_social_jp.csv` を用いて以下を検討しなさい．
+  - 関数 `agnes()` を用いて階層的クラスタリングを行いなさい．
+    - 標準化: 行う
+    - データ距離: ユークリッド距離，およびマンハッタン距離
+    - クラスタ距離: 群平均法
   - 凝集係数を用いて2つのデータ距離の評価を行いなさい．
   - 凝集係数が低いいくつかのデータを削除して評価しなさい．
 
@@ -572,7 +577,7 @@ js_agnes_man[["ac"]]
 
 データ毎の凝集係数を表示する．[^1]
 
-[^1]: : 一部のデータの距離が大きいと凝集係数は大きくなりがちであるが，その理由を考えてみよう．
+[^1]: 一部のデータの距離が大きいと凝集係数は大きくなりがちであるが，その理由を考えてみよう．
 
 ```{r}
 #| code-fold: true
@@ -626,7 +631,7 @@ my_bannerplot(js_agnes_euc,
 
 北海道，東京，宮崎，鹿児島を除いて再計算する．[^2]
 
-[^2]: : 返値の要素を抽出する場合にはパイプ(\\\|\\\>)が使えない場合があるので注意する．
+[^2]: 返値の要素を抽出する場合にはパイプ(`|>`)が使えない場合があるので注意する．
 
 ```{r}
 #| code-fold: true
@@ -680,7 +685,7 @@ plot(js_agnes_man, which.plots=2,
 ```{r}
 if(Sys.info()["sysname"] == "Darwin") par(family = jp_font) # macOS用
 plot(js_agnes_euc, which.plots=1, # banner plotの表示
-     nmax.lab=50,   # 表示するラベルの上限 (標準は40)
+     nmax.lab=50,   # 表示するラベルの上限 (既定値は35)
      max.strlen=5,  # 表示するラベルの文字数の上限
      main="euclidean")
 plot(js_agnes_man, which.plots=1,
@@ -701,7 +706,7 @@ object[["silinfo"]] # シルエット係数に関する様々な情報
 object[["silinfo"]][["widths"]] # 各データのシルエット係数
 object[["silinfo"]][["clus.avg.widths"]] # 各クラスタのシルエット係数の平均
 object[["silinfo"]][["avg.width"]] # シルエット係数の平均
-#' object: cluster::agnes() の返値
+#' object: cluster::pam() の返値
 ```
 
 関数 `summary(object)` はこれらの情報をまとめて表示する．
@@ -880,11 +885,11 @@ plot(om_pam,
 ```
 :::
 
-Euclid距離による分析を行う． k = 5-10 で検証する．
+Euclid距離による分析を行う． k = 4-10 で検証する．
 
 ```{r}
 #| code-fold: true
-for(k in 5:10) {
+for(k in 4:10) {
     foo <-
         om_data |>
         column_to_rownames(var = "都道府県名") |> 

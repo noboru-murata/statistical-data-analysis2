@@ -1514,7 +1514,7 @@ margin-right: 0; }
 <h2>クラスタ対応の最適化</h2>
 <ul>
 <li>最適化 : 損失関数 <span class="math inline">\(W(C)\)</span> を最小とする <span class="math inline">\(C\)</span> を決定</li>
-<li>貪欲な <span class="math inline">\(C\)</span> の探索
+<li>網羅的な <span class="math inline">\(C\)</span> の探索
 <ul>
 <li>原理的には全ての値を計算すればよい</li>
 <li>可能な <span class="math inline">\(C\)</span> の数 : <span class="math inline">\(k^n\)</span> 通り (有限個のパターン)</li>
@@ -1559,20 +1559,20 @@ margin-right: 0; }
 <div class="scroll-tall">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="kbchozfqyp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#kbchozfqyp table {
+<div id="uipwhvgtzb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#uipwhvgtzb table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#kbchozfqyp thead, #kbchozfqyp tbody, #kbchozfqyp tfoot, #kbchozfqyp tr, #kbchozfqyp td, #kbchozfqyp th {
+#uipwhvgtzb thead, #uipwhvgtzb tbody, #uipwhvgtzb tfoot, #uipwhvgtzb tr, #uipwhvgtzb td, #uipwhvgtzb th {
 border-style: none;
 }
-#kbchozfqyp p {
+#uipwhvgtzb p {
 margin: 0;
 padding: 0;
 }
-#kbchozfqyp .gt_table {
+#uipwhvgtzb .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -1597,11 +1597,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#kbchozfqyp .gt_caption {
+#uipwhvgtzb .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#kbchozfqyp .gt_title {
+#uipwhvgtzb .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -1612,7 +1612,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#kbchozfqyp .gt_subtitle {
+#uipwhvgtzb .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -1623,7 +1623,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#kbchozfqyp .gt_heading {
+#uipwhvgtzb .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -1634,12 +1634,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#kbchozfqyp .gt_bottom_border {
+#uipwhvgtzb .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#kbchozfqyp .gt_col_headings {
+#uipwhvgtzb .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -1653,7 +1653,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#kbchozfqyp .gt_col_heading {
+#uipwhvgtzb .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1672,7 +1672,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#kbchozfqyp .gt_column_spanner_outer {
+#uipwhvgtzb .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1683,13 +1683,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#kbchozfqyp .gt_column_spanner_outer:first-child {
+#uipwhvgtzb .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#kbchozfqyp .gt_column_spanner_outer:last-child {
+#uipwhvgtzb .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#kbchozfqyp .gt_column_spanner {
+#uipwhvgtzb .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -1700,10 +1700,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#kbchozfqyp .gt_spanner_row {
+#uipwhvgtzb .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#kbchozfqyp .gt_group_heading {
+#uipwhvgtzb .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1728,7 +1728,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#kbchozfqyp .gt_empty_group_heading {
+#uipwhvgtzb .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -1742,13 +1742,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#kbchozfqyp .gt_from_md > :first-child {
+#uipwhvgtzb .gt_from_md > :first-child {
 margin-top: 0;
 }
-#kbchozfqyp .gt_from_md > :last-child {
+#uipwhvgtzb .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#kbchozfqyp .gt_row {
+#uipwhvgtzb .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1766,7 +1766,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#kbchozfqyp .gt_stub {
+#uipwhvgtzb .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1778,7 +1778,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#kbchozfqyp .gt_stub_row_group {
+#uipwhvgtzb .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1791,13 +1791,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#kbchozfqyp .gt_row_group_first td {
+#uipwhvgtzb .gt_row_group_first td {
 border-top-width: 2px;
 }
-#kbchozfqyp .gt_row_group_first th {
+#uipwhvgtzb .gt_row_group_first th {
 border-top-width: 2px;
 }
-#kbchozfqyp .gt_summary_row {
+#uipwhvgtzb .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -1806,14 +1806,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#kbchozfqyp .gt_first_summary_row {
+#uipwhvgtzb .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#kbchozfqyp .gt_first_summary_row.thick {
+#uipwhvgtzb .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#kbchozfqyp .gt_last_summary_row {
+#uipwhvgtzb .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1822,7 +1822,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#kbchozfqyp .gt_grand_summary_row {
+#uipwhvgtzb .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -1831,7 +1831,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#kbchozfqyp .gt_first_grand_summary_row {
+#uipwhvgtzb .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1840,7 +1840,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#kbchozfqyp .gt_last_grand_summary_row_top {
+#uipwhvgtzb .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1849,10 +1849,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#kbchozfqyp .gt_striped {
+#uipwhvgtzb .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#kbchozfqyp .gt_table_body {
+#uipwhvgtzb .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -1860,7 +1860,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#kbchozfqyp .gt_footnotes {
+#uipwhvgtzb .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -1873,7 +1873,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#kbchozfqyp .gt_footnote {
+#uipwhvgtzb .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -1881,7 +1881,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#kbchozfqyp .gt_sourcenotes {
+#uipwhvgtzb .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -1894,64 +1894,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#kbchozfqyp .gt_sourcenote {
+#uipwhvgtzb .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#kbchozfqyp .gt_left {
+#uipwhvgtzb .gt_left {
 text-align: left;
 }
-#kbchozfqyp .gt_center {
+#uipwhvgtzb .gt_center {
 text-align: center;
 }
-#kbchozfqyp .gt_right {
+#uipwhvgtzb .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#kbchozfqyp .gt_font_normal {
+#uipwhvgtzb .gt_font_normal {
 font-weight: normal;
 }
-#kbchozfqyp .gt_font_bold {
+#uipwhvgtzb .gt_font_bold {
 font-weight: bold;
 }
-#kbchozfqyp .gt_font_italic {
+#uipwhvgtzb .gt_font_italic {
 font-style: italic;
 }
-#kbchozfqyp .gt_super {
+#uipwhvgtzb .gt_super {
 font-size: 65%;
 }
-#kbchozfqyp .gt_footnote_marks {
+#uipwhvgtzb .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#kbchozfqyp .gt_asterisk {
+#uipwhvgtzb .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#kbchozfqyp .gt_indent_1 {
+#uipwhvgtzb .gt_indent_1 {
 text-indent: 5px;
 }
-#kbchozfqyp .gt_indent_2 {
+#uipwhvgtzb .gt_indent_2 {
 text-indent: 10px;
 }
-#kbchozfqyp .gt_indent_3 {
+#uipwhvgtzb .gt_indent_3 {
 text-indent: 15px;
 }
-#kbchozfqyp .gt_indent_4 {
+#uipwhvgtzb .gt_indent_4 {
 text-indent: 20px;
 }
-#kbchozfqyp .gt_indent_5 {
+#uipwhvgtzb .gt_indent_5 {
 text-indent: 25px;
 }
-#kbchozfqyp .katex-display {
+#uipwhvgtzb .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#kbchozfqyp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#uipwhvgtzb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -2450,7 +2450,7 @@ height: 0px !important;
 <li>一般には複数の初期値をランダムに試して損失を最小とする解を採用する</li>
 <li>平均の代わりにメドイド (medoid; 中心にある観測値) を用いる方法もある <span class="math display">\[\begin{equation}
   \boldsymbol{x}^{\mathrm{medoid}}_{l}
-  =\arg\min_{\boldsymbol{x}_{i}}
+  =\arg\min_{\boldsymbol{x}_{i}:C(i)=l}
   \sum_{i&#39;:C(i&#39;)=l}
   \|\boldsymbol{x}_{i}-\boldsymbol{x}_{i&#39;}\|^2
 \end{equation}\]</span></li>
@@ -2511,7 +2511,7 @@ height: 0px !important;
 <li>評価の対象
 <ul>
 <li><span class="math inline">\(\boldsymbol{x}_i\)</span> を含むクラスタ <span class="math inline">\(C^1\)</span> と <span class="math inline">\(\boldsymbol{x}_i\)</span> の距離 <span class="math display">\[\begin{equation}
-  d^1_i=D({\boldsymbol{x}_i},C^1\setminus{\boldsymbol{x}_i})
+  d^1_i=D({\boldsymbol{x}_i},C^1\setminus\{\boldsymbol{x}_i\})
 \end{equation}\]</span></li>
 <li>一番近いクラスタ <span class="math inline">\(C^2\)</span> と <span class="math inline">\(\boldsymbol{x}_i\)</span> の距離 <span class="math display">\[\begin{equation}
   d^2_i=D({\boldsymbol{x}_i},C^2)

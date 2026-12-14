@@ -355,7 +355,7 @@ js_data |>
 ## クラスタ対応の最適化
 
 -   最適化 : 損失関数 $W(C)$ を最小とする $C$ を決定
--   貪欲な $C$ の探索
+-   網羅的な $C$ の探索
     -   原理的には全ての値を計算すればよい
     -   可能な $C$ の数 : $k^n$ 通り (有限個のパターン)
     -   サンプル数 $n$ が小さくない限り実時間での実行は不可能
@@ -541,7 +541,7 @@ text(transform(predict(om_pca), PC2=PC2+0.5),
 -   平均の代わりにメドイド (medoid; 中心にある観測値) を用いる方法もある
     \begin{equation}
       \boldsymbol{x}^{\mathrm{medoid}}_{l}
-      =\arg\min_{\boldsymbol{x}_{i}}
+      =\arg\min_{\boldsymbol{x}_{i}:C(i)=l}
       \sum_{i':C(i')=l}
       \|\boldsymbol{x}_{i}-\boldsymbol{x}_{i'}\|^2
     \end{equation}
@@ -593,7 +593,7 @@ text(transform(predict(om_pca), PC2=PC2+0.5),
 -   評価の対象
     -   $\boldsymbol{x}_i$ を含むクラスタ $C^1$ と $\boldsymbol{x}_i$ の距離
         \begin{equation}
-          d^1_i=D({\boldsymbol{x}_i},C^1\setminus{\boldsymbol{x}_i})
+          d^1_i=D({\boldsymbol{x}_i},C^1\setminus\{\boldsymbol{x}_i\})
         \end{equation}
     -   一番近いクラスタ $C^2$ と $\boldsymbol{x}_i$ の距離
         \begin{equation}
