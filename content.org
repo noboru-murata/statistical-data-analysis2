@@ -198,13 +198,13 @@
 :EXPORT_FILE_NAME: lecture12
 :EXPORT_DATE: <2020-09-19 Sat>
 :END:
-<2026-12-08 Tue> 更新
+<2026-12-21 Mon> 更新
 ** スライド
 #+hugo: {{< myslide base="statistical-data-analysis2" name="slide12" >}}
 ** ハンドアウト
 - [[github:pdfs/slide12.pdf][PDF file]]
 ** 付録
-- 実習用 [[githubraw:code/practice12.qmd][Quarto]]
+- 実習用 [[github:code/practice12.qmd][Quarto]]
 - 解答例 [[github:code/practice12.html][HTML]]
 
 * 第13講
@@ -213,13 +213,13 @@
 :EXPORT_DATE: <2020-09-19 Sat>
 :ID:       477819f4-89c8-44ae-9701-3fc4ee9620df
 :END:
-<2026-12-08 Tue> 更新
+<2026-12-21 Mon> 更新
 ** スライド
 #+hugo: {{< myslide base="statistical-data-analysis2" name="slide13" >}}
 ** ハンドアウト
 - [[github:pdfs/slide13.pdf][PDF file]]
 ** 付録
-- 実習用 [[githubraw:code/practice13.qmd][Quarto]]
+- 実習用 [[github:code/practice13.qmd][Quarto]]
 - 解答例 [[github:code/practice13.html][HTML]]
 
 # - [[github:code/slide13_supplement.R][補足のRScript]]
@@ -259,7 +259,7 @@
 :EXPORT_DATE: <2022-10-09 Sun>
 :ID:       71EEA7E3-75A0-4AB6-A547-C892A3D710FD
 :END:
-<2026-12-14 Mon> 更新
+<2026-12-21 Mon> 更新
 
 講義の進捗に合わせて追加します
 - [[https://u-tokyo-ac-jp.zoom.us/rec/share/Eg2nUZLFuV3TYFSkR1NmRu5iL3I5FR4KrkzsXqhvFXiMpXVdEsglfos_05EGPDI1.1Bjm2iecXmdsBuoO?startTime=1790928666000][第1講 (2026年10月2日)]]
@@ -272,7 +272,7 @@
 - [[https://u-tokyo-ac-jp.zoom.us/rec/share/uYt9ODHdmCtxDHVHXpZlpPiLLaNXo2IIupFggSw4Me_vwp6vzeNlZAtZVqNPmKg.S2sFFzRhdiL3OLLf?startTime=1795766441000][第8講 (2026年11月27日)]]
 - [[https://u-tokyo-ac-jp.zoom.us/rec/share/uQ5b09t1ljlohoBbZTjzoB0p_0Txa2bl--Ro_g8z6_vVEG8zjNzvc7ElTIquWdiX.UAtdWyB5GcppVuOG?startTime=1796371224000][第9講 (2026年12月4日)]]
 - [[https://u-tokyo-ac-jp.zoom.us/rec/share/rVwnEjP76PNVCMq_LKi4E3By8RMmhQbNJpoGvgRbRqNJiADwOAlHKSwCwR1ocDfb.NHszeHpSSnwFU1qE?startTime=1796976028000][第10講 (2026年12月11日)]]
-- 第11講 (2026年12月18日)
+- [[https://u-tokyo-ac-jp.zoom.us/rec/share/q724_XUDiKC84HJt65eCEZJFlJahXe1yY8Y3pJ8rmO4nQ5UHb_L4VF_8ihTIHnX_.SIJEA1DPSXGNYwXQ?startTime=1797580824000][第11講 (2026年12月18日)]]
 - 第12講 (2026年12月25日)
 - 第13講 (2027年1月8日)
 
