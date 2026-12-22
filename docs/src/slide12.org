@@ -4,7 +4,7 @@
 #+EMAIL: noboru.murata@gmail.com
 #+DATE: 
 #+STARTUP: hidestars content indent
-# Time-stamp: <2026-12-08 11:53:33 mura>
+# Time-stamp: <2026-12-21 17:49:57 mura>
 :QUARTO:
 #+SETUPFILE: _quarto/org/lecture.org
 # C-c C-x C-v でinlineを切り替え
@@ -46,9 +46,8 @@
   - ~datasets::AirPassengers~ (Rに標準で収録)
   - 1949年から1960年までの月別の集計データ
   - 出典 \\
-    Box, G. E. P., Jenkins, G. M. and Reinsel, G. C. (1976) Time
-    Series Analysis, Forecasting and Control. Third
-    Edition. Holden-Day. Series G.
+     Box GEP, Jenkins GM, Reinsel GC (1994). Time Series Analysis:
+     Forecasting and Control, Third edition. Prentice Hall. 
   
 *** データの概要
 :PROPERTIES:
@@ -417,7 +416,7 @@
 
 * より一般的なモデル
 ** 自己回帰過程
-- 定義 (AR(p); 次数 \(p\) の auto regressive の略) \\
+- 定義 (AR(p); 次数 \(p\) の autoregressive の略) \\
   \(a_1,\dotsc,a_p\)を定数とし
   \(X_1,\dotsc,X_p\)が初期値として与えられたとき
   以下で帰納的に定義される確率過程
@@ -430,7 +429,7 @@
   \end{equation}
   - ランダムウォークの一般化
     - \(p=1, a_1=1\) かつ \(\epsilon_{t}\) が独立同分布ならランダムウォーク
-  - *忘却* しながら記憶するモデル (\(|a_i|<1\) などの条件が必要)
+  - *忘却* しながら記憶するモデル (例えば \(p=1\) の場合は \(|a_i|<1\) などの条件が必要)
 
 *** AR過程
 :PROPERTIES:

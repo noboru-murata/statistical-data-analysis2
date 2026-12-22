@@ -112,7 +112,7 @@ ts(data = x, start = c(2020,3), frequency =4) # 四半期ごと
 
 `ts` クラスのオブジェクトは通常その時間情報を利用して処理が行われるため， 関数によっては扱いがベクトルと異なる場合があるので注意する必要がある．
 
-`tidyverts` では関数 `tsibble::tsibble()` を用いて 時系列版の~tibble~ クラスを作成する．
+`tidyverts` では関数 `tsibble::tsibble()` を用いて 時系列版の `tibble` クラスを作成する．
 
 ## 時系列の作成
 
@@ -162,7 +162,7 @@ autoplot(object, .vars = NULL, ...)
 x <- rnorm(240) # 正規分布のホワイトノイズ
 ts(x, start = c(2000,1), frequency = 12) |> # 2000年1月から毎月のデータ
     as_tsibble() |> # tsibbleクラスに変換
-    autoplot(value) # value (as_tsibbleによる時系列データの列名の規定値) を描画
+    autoplot(value) # value (as_tsibbleによる時系列データの列名の既定値) を描画
 #' 複数の系列を表示する場合
 y <- rt(240, df=4)  # t分布のホワイトノイズ
 z <- ts(tibble(x,y), start = c(2000,1), frequency = 12)
@@ -205,7 +205,7 @@ K <- 5 # 生成する時系列の数
 ```{r}
 #| code-fold: true
 x <- ts(rnorm(Tmax, sd=2)) # 分散4=標準偏差2
-#' x <- ts(rt(n, df=4)) # 正規分布ではなく，例えば自由度4のt分布の場合
+#' x <- ts(rt(Tmax, df=4)) # 正規分布ではなく，例えば自由度4のt分布の場合
 x |>
     as_tsibble() |>
     autoplot(value)
@@ -369,7 +369,7 @@ x |> ts() |> as_tsibble() |> autoplot(value)
 関数の引数として Tmax を指定する方法もあるが， 様々な分布のホワイトノイズを試したい場合もあるので 生成の元となるノイズを渡す形で定義してある．
 :::
 
-データフレームを作成して表示する． 後の演習で作成した時系列データを利用するので，適当なオブジェクトに保存しておく．
+時系列オブジェクトを作成して表示する． 後の演習で作成した時系列データを利用するので，適当なオブジェクトに保存しておく．
 
 ```{r}
 #| code-fold: true
@@ -424,7 +424,7 @@ x <- double(Tmax)
 x[1:2] <- epsilon[1:2]
 for(t in 3:Tmax) {
     x[t] <- a %*% x[t-1:2] + b %*% epsilon[t-1] + epsilon[t]
-    #' bは1次元なのでこの問題では b*epsilon でも可
+    #' bは1次元なのでこの問題では b*epsilon[t-1] でも可
 }
 x |> ts() |> as_tsibble() |> autoplot(value)
 ```
@@ -467,7 +467,7 @@ arima.sim(model = list(ar = c(0.8, -0.64), # ARの係数ベクトル
 
 # 自己相関
 
-自己相関や相互相関および共分散の計算には 関数 `feats::ACF()` を用いればよい．
+自己相関や共分散の計算には関数 `feasts::ACF()` を用いればよい．
 
 ## 相関
 
@@ -478,12 +478,12 @@ ACF(.data,  y, ...,  lag_max = NULL,
 #' .data: 時系列データ (tsibbleクラス)
 #' y: 計算対象の列名
 #' type: 標準は相関, 共分散と偏相関を選ぶこともできる
-#' na.action: 欠損値の処理，標準は欠損を含むと計算しない
+#' na.action: 欠損値の処理，標準は欠損を含まない最長の連続区間を用いて計算する
 #' demean: 共分散の計算において平均を引くか否か
-#' 詳細は '?feats::ACF' を参照
+#' 詳細は '?feasts::ACF' を参照
 ```
 
-関数 `ACF()~の返値を関数 ~autoplot()` に渡せば 適切なグラフを描画することができる．
+関数 `ACF()` の返値を関数 `autoplot()` に渡せば 適切なグラフを描画することができる．
 
 ```{r}
 #| eval: false
