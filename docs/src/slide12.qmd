@@ -466,8 +466,11 @@ my_ar <- function(a, epsilon){ # 以下に一連の手続きを記述して関�
   }
   return(x) # 計算結果のxを返す
 }
-ts(replicate(K, my_ar(a = a, epsilon = rnorm(Tmax)))) |>
-  as_tsibble() |>
+ar_tsbl <-
+  replicate(K, my_ar(a = a, epsilon = rnorm(Tmax))) |>
+  ts() |>
+  as_tsibble()
+ar_tsbl |>    
   autoplot(value, show.legend = FALSE) +
   labs(title = expression(X[t] == 0.67*X[t-1] + 0.26*X[t-2] + epsilon[t]),
        x = "Time", y = "Observation")
@@ -510,8 +513,11 @@ my_ma <- function(b, epsilon){
   }
   return(x)
 }
-ts(replicate(K, my_ma(b = b, epsilon = rnorm(Tmax)))) |>
-  as_tsibble() |>
+ma_tsbl <-
+  replicate(K, my_ma(b = b, epsilon = rnorm(Tmax))) |>
+  ts() |>
+  as_tsibble()
+ma_tsbl |>
   autoplot(value, show.legend = FALSE) +
   labs(title = expression(X[t] == 0.44*epsilon[t-1] + 0.08*epsilon[t-2] + epsilon[t]),
        x = "Time", y = "Observation")
@@ -562,8 +568,11 @@ my_arma <- function(a, b, epsilon){
   }
   return(x)
 }
-ts(replicate(K, my_arma(a = a, b = b, epsilon = rnorm(Tmax)))) |>
-  as_tsibble() |>
+arma_tsbl <-
+  replicate(K, my_arma(a = a, b = b, epsilon = rnorm(Tmax))) |>
+  ts() |>
+  as_tsibble()
+arma_tsbl |>
   autoplot(value, show.legend = FALSE) +
   labs(title = expression(X[t] == 0.8*X[t-1] - 0.64*X[t-2] - 0.5*epsilon[t-1] + epsilon[t]),
        x = "Time", y = "Observation")
@@ -692,20 +701,40 @@ ts(replicate(K, my_arma(a = a, b = b, epsilon = rnorm(Tmax)))) |>
     -   自己回帰移動平均過程 (ARMA過程)
 
 
+### AR過程 (再掲) {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+### AR(2)モデルのシミュレーション
+ar_tsbl |>    
+  autoplot(value, show.legend = FALSE) +
+  labs(title = expression(X[t] == 0.67*X[t-1] + 0.26*X[t-2] + epsilon[t]),
+       x = "Time", y = "Observation")
+```
+
+
 ### AR過程の自己相関 {.head-center .fig-tall}
 
 ```{r}
 #| fig-width: 6
 #' AR(2)モデルの自己相関
-set.seed(123)
-a <- c(0.669, 0.263) # ARの係数
-replicate(K, my_ar(a = a, epsilon = rnorm(Tmax))) |>
-  ts() |>
-  as_tsibble() |>
+ar_tsbl |>
   ACF(value) |>
   autoplot() +
   facet_wrap(key ~ .) + 
   labs(title = "AR(2)")
+```
+
+
+### MA過程 (再掲) {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+### MA(2)モデルのシミュレーション
+ma_tsbl |>
+  autoplot(value, show.legend = FALSE) +
+  labs(title = expression(X[t] == 0.44*epsilon[t-1] + 0.08*epsilon[t-2] + epsilon[t]),
+       x = "Time", y = "Observation")
 ```
 
 
@@ -714,15 +743,23 @@ replicate(K, my_ar(a = a, epsilon = rnorm(Tmax))) |>
 ```{r}
 #| fig-width: 6
 ### MA(2)モデルの自己相関
-set.seed(123)
-b <- c(0.438, 0.078) # MAの係数
-replicate(K, my_ma(b = b, epsilon = rnorm(Tmax))) |>
-  ts() |>
-  as_tsibble() |>
+ma_tsbl |>
   ACF(value) |>
   autoplot() +
   facet_wrap(key ~ .) + 
   labs(title = "MA(2)")
+```
+
+
+### ARMA過程 (再掲) {.head-center .fig-tall}
+
+```{r}
+#| fig-width: 6
+### ARMA(2,1)モデルのシミュレーション
+arma_tsbl |>
+  autoplot(value, show.legend = FALSE) +
+  labs(title = expression(X[t] == 0.8*X[t-1] - 0.64*X[t-2] - 0.5*epsilon[t-1] + epsilon[t]),
+       x = "Time", y = "Observation")
 ```
 
 
@@ -731,12 +768,7 @@ replicate(K, my_ma(b = b, epsilon = rnorm(Tmax))) |>
 ```{r}
 #| fig-width: 6
 ### ARMA(2,1)モデルの自己相関
-set.seed(123)
-a <- c(0.8, -0.64) # ARの係数
-b <- -0.5          # MAの係数
-replicate(K, my_arma(a = a, b = b, epsilon = rnorm(Tmax))) |>
-  ts() |>
-  as_tsibble() |>
+arma_tsbl |>
   ACF(value) |>
   autoplot() +
   facet_wrap(key ~ .) + 

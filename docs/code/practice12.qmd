@@ -60,6 +60,7 @@ library(gtsummary)
 library(fable)
 library(tsibble)
 library(feasts)
+library(ggtime)
 library(patchwork)
 #' macOSのための日本語表示の設定
 if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
@@ -84,9 +85,9 @@ if(Sys.info()["sysname"] == "Darwin") { # macOSか調べる
   - `forecast` パッケージの `tidyverse` 版
   - 関数 `ARIMA()`, `ACF()`, `autoplot()` など
 
-1次元の時系列はベクトル， 多次元の時系列はデータフレームとして表すことができるが， 時刻や周期といった時系列特有の情報を扱いやすくするために 時系列特有のクラスがいくつか定義されている． 最も単純な時系列の作成は以下の関数 `stats::ts()` を用いる．
-
 ## 時系列の作成
+
+1次元の時系列はベクトル， 多次元の時系列はデータフレームとして表すことができるが， 時刻や周期といった時系列特有の情報を扱いやすくするために 時系列特有のクラスがいくつか定義されている． 最も単純な時系列の作成は以下の関数 `stats::ts()` を用いる．
 
 ``` r
 ts(data = NA, start = 1, end = numeric(), frequency = 1,
@@ -112,9 +113,9 @@ ts(data = x, start = c(2020,3), frequency =4) # 四半期ごと
 
 `ts` クラスのオブジェクトは通常その時間情報を利用して処理が行われるため， 関数によっては扱いがベクトルと異なる場合があるので注意する必要がある．
 
-`tidyverts` では関数 `tsibble::tsibble()` を用いて 時系列版の `tibble` クラスを作成する．
-
 ## 時系列の作成
+
+`tidyverts` では関数 `tsibble::tsibble()` を用いて 時系列版の `tibble` クラスを作成する．
 
 ``` r
 tsibble(..., key = NULL, index, regular = TRUE, .drop = TRUE)
@@ -145,9 +146,9 @@ tibble(year = 2001:2020,
 AirPassengers |> as_tsibble() # 時系列オブジェクトの変換
 ```
 
-時系列の視覚化には関数 `fabletools::autoplot()` を利用すればよい．
-
 ## 時系列の描画
+
+時系列の視覚化には関数 `ggtime::autoplot()` を利用すればよい．
 
 ``` r
 autoplot(object, .vars = NULL, ...)

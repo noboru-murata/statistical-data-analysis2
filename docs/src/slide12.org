@@ -4,7 +4,7 @@
 #+EMAIL: noboru.murata@gmail.com
 #+DATE: 
 #+STARTUP: hidestars content indent
-# Time-stamp: <2026-12-21 17:49:57 mura>
+# Time-stamp: <2026-12-25 12:43:36 mura>
 :QUARTO:
 #+SETUPFILE: _quarto/org/lecture.org
 # C-c C-x C-v でinlineを切り替え
@@ -452,8 +452,11 @@
     }
     return(x) # 計算結果のxを返す
   }
-  ts(replicate(K, my_ar(a = a, epsilon = rnorm(Tmax)))) |>
-    as_tsibble() |>
+  ar_tsbl <-
+    replicate(K, my_ar(a = a, epsilon = rnorm(Tmax))) |>
+    ts() |>
+    as_tsibble()
+  ar_tsbl |>    
     autoplot(value, show.legend = FALSE) +
     labs(title = expression(X[t] == 0.67*X[t-1] + 0.26*X[t-2] + epsilon[t]),
          x = "Time", y = "Observation")
@@ -496,8 +499,11 @@
     }
     return(x)
   }
-  ts(replicate(K, my_ma(b = b, epsilon = rnorm(Tmax)))) |>
-    as_tsibble() |>
+  ma_tsbl <-
+    replicate(K, my_ma(b = b, epsilon = rnorm(Tmax))) |>
+    ts() |>
+    as_tsibble()
+  ma_tsbl |>
     autoplot(value, show.legend = FALSE) +
     labs(title = expression(X[t] == 0.44*epsilon[t-1] + 0.08*epsilon[t-2] + epsilon[t]),
          x = "Time", y = "Observation")
@@ -548,8 +554,11 @@
     }
     return(x)
   }
-  ts(replicate(K, my_arma(a = a, b = b, epsilon = rnorm(Tmax)))) |>
-    as_tsibble() |>
+  arma_tsbl <-
+    replicate(K, my_arma(a = a, b = b, epsilon = rnorm(Tmax))) |>
+    ts() |>
+    as_tsibble()
+  arma_tsbl |>
     autoplot(value, show.legend = FALSE) +
     labs(title = expression(X[t] == 0.8*X[t-1] - 0.64*X[t-2] - 0.5*epsilon[t-1] + epsilon[t]),
          x = "Time", y = "Observation")
@@ -796,7 +805,37 @@
   - 移動平均過程 (MA過程)
   - 自己回帰移動平均過程 (ARMA過程)
 
+*** AR過程 (再掲)
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R :tangle no
+  #| fig-width: 6
+  ### AR(2)モデルのシミュレーション
+  ar_tsbl |>    
+    autoplot(value, show.legend = FALSE) +
+    labs(title = expression(X[t] == 0.67*X[t-1] + 0.26*X[t-2] + epsilon[t]),
+         x = "Time", y = "Observation")
+#+end_src
+
 *** AR過程の自己相関
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:ID:       b0ca7ace-3a33-40e6-9a12-98534d0406a0
+:END:
+
+#+begin_src R :tangle no
+  #| fig-width: 6
+  #' AR(2)モデルの自己相関
+  ar_tsbl |>
+    ACF(value) |>
+    autoplot() +
+    facet_wrap(key ~ .) + 
+    labs(title = "AR(2)")
+#+end_src
+
+*** COMMENT AR過程の自己相関
 :PROPERTIES:
 :QUARTO_ATTR: {.head-center .fig-tall}
 :ID:       b0ca7ace-3a33-40e6-9a12-98534d0406a0
@@ -816,7 +855,37 @@
     labs(title = "AR(2)")
 #+end_src
 
+*** MA過程 (再掲)
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R :tangle no
+  #| fig-width: 6
+  ### MA(2)モデルのシミュレーション
+  ma_tsbl |>
+    autoplot(value, show.legend = FALSE) +
+    labs(title = expression(X[t] == 0.44*epsilon[t-1] + 0.08*epsilon[t-2] + epsilon[t]),
+         x = "Time", y = "Observation")
+#+end_src
+
 *** MA過程の自己相関
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:ID:       1287bba7-eefd-4014-9044-047c86b03487
+:END:
+
+#+begin_src R :tangle no
+  #| fig-width: 6
+  ### MA(2)モデルの自己相関
+  ma_tsbl |>
+    ACF(value) |>
+    autoplot() +
+    facet_wrap(key ~ .) + 
+    labs(title = "MA(2)")
+#+end_src
+
+*** COMMENT MA過程の自己相関
 :PROPERTIES:
 :QUARTO_ATTR: {.head-center .fig-tall}
 :ID:       1287bba7-eefd-4014-9044-047c86b03487
@@ -836,7 +905,37 @@
     labs(title = "MA(2)")
 #+end_src
 
+*** ARMA過程 (再掲)
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R :tangle no
+  #| fig-width: 6
+  ### ARMA(2,1)モデルのシミュレーション
+  arma_tsbl |>
+    autoplot(value, show.legend = FALSE) +
+    labs(title = expression(X[t] == 0.8*X[t-1] - 0.64*X[t-2] - 0.5*epsilon[t-1] + epsilon[t]),
+         x = "Time", y = "Observation")
+#+end_src
+
 *** ARMA過程の自己相関
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:ID:       10cb3bdd-749a-4905-b358-aa6afd1e2ca7
+:END:
+
+#+begin_src R :tangle no
+  #| fig-width: 6
+  ### ARMA(2,1)モデルの自己相関
+  arma_tsbl |>
+    ACF(value) |>
+    autoplot() +
+    facet_wrap(key ~ .) + 
+    labs(title = "ARMA(2,1)")
+#+end_src
+
+*** COMMENT ARMA過程の自己相関
 :PROPERTIES:
 :QUARTO_ATTR: {.head-center .fig-tall}
 :ID:       10cb3bdd-749a-4905-b358-aa6afd1e2ca7
